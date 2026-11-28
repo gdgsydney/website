@@ -6,9 +6,11 @@
 // On /speak the row only shows while its box is in use or has text (see .format-help there).
 //   "Copy a prompt…": copies a prompt asking the speaker's own AI tool to put the box's text
 //     into that formatting.
-// speak.astro's script does the toggling, and the prompt is in src/lib/formattingPrompt.ts. The
+// speak.astro's script does the toggling. The rules and the prompt are in src/lib/formattingPrompt.ts. The
 // speaker portal's FormattingHelp.tsx (devfest-sydney) has the same tooltip, so keep the two
 // worded alike.
+import { FORMATTING_RULES } from '../lib/formattingPrompt';
+
 interface Props {
   /** The id of the textarea this row sits under. */
   for: string;
@@ -31,10 +33,9 @@ const bubbleId = `${fieldId}-format`;
     <div class="format-tip-bubble" id={bubbleId}>
       <p class="format-tip-title">Formatting you can use</p>
       <ul class="format-tip-list" role="list">
-        <li><code>## Heading</code> at the start of a line for a heading</li>
-        <li><code>- item</code> at the start of a line for a bullet point</li>
-        <li><code>**words**</code> for <strong>bold</strong></li>
-        <li><code>[text](https://…)</code> for a link</li>
+        {FORMATTING_RULES.map(({ example, lineStart, makes }) => (
+          <li><code>{example}</code> {lineStart ? 'at the start of a line ' : ''}for {makes}</li>
+        ))}
       </ul>
     </div>
   </div>

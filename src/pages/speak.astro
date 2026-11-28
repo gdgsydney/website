@@ -390,7 +390,7 @@ const PORTAL_SIGN_IN_URL = 'https://app.gdgsydney.com/speaker/sign-in';
   </div>
 
   <script>
-    import { formattingPrompt } from '../lib/formattingPrompt';
+    import { formattingPrompt, formattingRulePhrases } from '../lib/formattingPrompt';
 
     // Proposals go to the back office's /api/submit-meetup-proposal (app.gdgsydney.com), which validates them,
     // saves them to Firestore (meetupProposals) and emails a confirmation, bcc'd to
@@ -765,9 +765,7 @@ const PORTAL_SIGN_IN_URL = 'https://app.gdgsydney.com/speaker/sign-in';
             'Submit a talk or workshop proposal for a GDG Sydney monthly meetup on behalf of the person using this browser. ' +
             'Only call this after the person has read and approved every field, and use their own name and email: the ' +
             'confirmation email goes to that address, and organisers reply to it within a week. Write in their voice. ' +
-            'Formatting in abstract, audience, bio, speakingExperience and notes: lines starting with "## " are headings, ' +
-            'lines starting with "- " are bullets, ' +
-            '**text** is bold, [text](https://...) is a link.',
+            `Formatting in abstract, audience, bio, speakingExperience and notes: ${formattingRulePhrases().join(', ')}.`,
           inputSchema: {
             type: 'object',
             properties: {
