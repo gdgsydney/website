@@ -68,3 +68,14 @@ Content-Type: application/json
 - \`429\` \`{"message": "...", "retryAfterSeconds": 3600}\`: too many proposals. Wait, or email hello@gdgsydney.com.
 `;
 }
+
+// The prompt the /speak page offers to copy into the person's own AI agent. It asks the agent
+// to send the person's talk, not to write one (organisers want the speaker's own voice, and a
+// drafting prompt would be used to mass-produce proposals), and points at /speak.md for the rest.
+export function agentPrompt(url: (path: string) => string): string {
+  return (
+    `I'd like to propose a talk at a GDG Sydney meetup. Follow the instructions at ${url('/speak.md')} to send it for me. ` +
+    "Use my own words and details: ask me for anything you don't know instead of making it up, " +
+    'and show me every field before you send it.'
+  );
+}
