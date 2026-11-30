@@ -274,6 +274,26 @@ const AGENT_PROMPT = agentPrompt((path) => new URL(path, Astro.site ?? 'https://
 
             <fieldset class="form-group">
               <legend class="form-group-title">Anything else</legend>
+              <!-- The months are added by the script below, so they always start from next month
+                   on a static page. Without JavaScript the form can't send anyway. Stored on the
+                   proposal as availableMonths / availableAnyMonth (devfest-sydney's
+                   src/lib/meetupMonths.ts). -->
+              <fieldset class="field" aria-describedby="months-hint">
+                <legend class="field-label">
+                  Which months could you present in?
+                  <span class="field-optional">(optional)</span>
+                </legend>
+                <p class="field-hint" id="months-hint">
+                  We plan to meet on the first Wednesday evening of each month. Dates aren't set yet, so pick every month that could work.
+                </p>
+                <div class="month-group" id="month-group">
+                  <label class="month-chip">
+                    <input type="checkbox" name="anyMonth" value="any" aria-label="I could present in any month" />
+                    <span>Any month</span>
+                  </label>
+                </div>
+              </fieldset>
+
               <div class="field">
                 <label for="notes" class="field-label">
                   Notes for the organisers
@@ -284,7 +304,7 @@ const AGENT_PROMPT = agentPrompt((path) => new URL(path, Astro.site ?? 'https://
                   aria-describedby="notes-error"
                   name="notes"
                   class="field-input field-textarea"
-                  placeholder="Preferred dates, AV requirements, co-presenter, etc."
+                  placeholder="Timing we should know about, AV requirements, co-presenter, etc."
                   rows="3"
                   maxlength="1000"
                 ></textarea>
@@ -419,6 +439,46 @@ const AGENT_PROMPT = agentPrompt((path) => new URL(path, Astro.site ?? 'https://
     const draftStatus = document.getElementById('draft-status') as HTMLElement;
     const buttonContent = btn.innerHTML;
 
+    // ── Months they could present in ─────────────────────────────────────
+    // The next twelve months from next month, in Sydney (this month's meetup is already
+    // planned). "Any month" and the months exclude each other: ticking one clears the other.
+    const monthGroup = document.getElementById('month-group') as HTMLDivElement;
+    const anyMonthBox = form.querySelector<HTMLInputElement>('input[name="anyMonth"]')!;
+    const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const sydneyMonth = new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Sydney', year: 'numeric', month: '2-digit' })
+      .format(new Date())
+      .slice(0, 7);
+    const [thisYear, thisMonth] = sydneyMonth.split('-').map(Number);
+    const offeredMonths = Array.from({ length: 12 }, (_, index) => {
+      const monthIndex = thisYear * 12 + (thisMonth - 1) + index + 1;
+      return { value: `${Math.floor(monthIndex / 12)}-${String((monthIndex % 12) + 1).padStart(2, '0')}`, year: Math.floor(monthIndex / 12), name: MONTH_NAMES[monthIndex % 12] };
+    });
+    for (const month of offeredMonths) {
+      const chip = document.createElement('label');
+      chip.className = 'month-chip';
+      const box = document.createElement('input');
+      box.type = 'checkbox';
+      box.name = 'month';
+      box.value = month.value;
+      box.setAttribute('aria-label', `I could present in ${month.name} ${month.year}`);
+      const text = document.createElement('span');
+      text.textContent = `${month.name.slice(0, 3)} ${month.year}`;
+      chip.append(box, text);
+      monthGroup.append(chip);
+    }
+    const monthBoxes = () => Array.from(form.querySelectorAll<HTMLInputElement>('input[name="month"]'));
+    const chosenMonths = () => monthBoxes().filter((box) => box.checked).map((box) => box.value);
+    const setMonths = (months: readonly string[], anyMonth: boolean) => {
+      anyMonthBox.checked = anyMonth;
+      monthBoxes().forEach((box) => { box.checked = !anyMonth && months.includes(box.value); });
+    };
+    monthGroup.addEventListener('change', (event) => {
+      const target = event.target as HTMLInputElement;
+      if (!target.checked) return;
+      if (target === anyMonthBox) monthBoxes().forEach((box) => { box.checked = false; });
+      else anyMonthBox.checked = false;
+    });
+
     // ── Field errors ─────────────────────────────────────────────────────
     // Each field has an empty <p class="field-error"> its aria-describedby already points at,
     // so filling it in is what a screen reader reads on focus. Errors show once a field has
@@ -540,6 +600,8 @@ const AGENT_PROMPT = agentPrompt((path) => new URL(path, Astro.site ?? 'https://
           : controlsFor(name)[0].value;
         if (value) values[name] = value;
       }
+      const months = anyMonthBox.checked ? 'any' : chosenMonths().join(',');
+      if (months) values.months = months;
       try {
         if (Object.keys(values).length) {
           localStorage.setItem(DRAFT_KEY, JSON.stringify(values));
@@ -579,6 +641,10 @@ const AGENT_PROMPT = agentPrompt((path) => new URL(path, Astro.site ?? 'https://
           const [control] = controlsFor(name);
           if (!control.value) { control.value = value.slice(0, control.maxLength > 0 ? control.maxLength : undefined); restored = true; }
         }
+      }
+      if (typeof draft.months === 'string' && draft.months && !anyMonthBox.checked && !chosenMonths().length) {
+        setMonths(draft.months.split(','), draft.months === 'any');
+        restored = true;
       }
       if (restored) draftStatus.textContent = 'We kept your draft on this device. Pick up where you left off.';
     }
@@ -629,6 +695,8 @@ const AGENT_PROMPT = agentPrompt((path) => new URL(path, Astro.site ?? 'https://
         bio: field('bio'),
         speakingExperience: field('experience'),
         notes: field('notes'),
+        availableMonths: anyMonthBox.checked ? [] : chosenMonths(),
+        availableAnyMonth: anyMonthBox.checked,
         companyWebsite: field('companyWebsite'),
         ...(via ? { via } : {}),
       };
@@ -771,6 +839,8 @@ const AGENT_PROMPT = agentPrompt((path) => new URL(path, Astro.site ?? 'https://
       bio: string;
       speakingExperience?: string;
       notes?: string;
+      availableMonths?: string[];
+      availableAnyMonth?: boolean;
     };
     type ModelContext = {
       registerTool: (tool: {
@@ -813,7 +883,14 @@ const AGENT_PROMPT = agentPrompt((path) => new URL(path, Astro.site ?? 'https://
               audience: { type: 'string', description: 'Who will get the most out of it, and what experience they need.', maxLength: 1000 },
               bio: { type: 'string', description: 'A few sentences about the speaker and their background.', maxLength: 2000 },
               speakingExperience: { type: 'string', description: 'Optional. Past talks; first-time speakers are welcome.', maxLength: 1000 },
-              notes: { type: 'string', description: 'Optional. Preferred dates, AV needs, a co-presenter.', maxLength: 1000 },
+              notes: { type: 'string', description: 'Optional. Timing constraints, AV needs, a co-presenter.', maxLength: 1000 },
+              availableMonths: {
+                type: 'array',
+                items: { type: 'string', enum: offeredMonths.map((month) => month.value) },
+                description:
+                  'Optional. Months (YYYY-MM) the speaker could present in. Meetups are planned for the first Wednesday evening of each month; dates are not set yet.',
+              },
+              availableAnyMonth: { type: 'boolean', description: 'Optional. True if any month works; leave availableMonths out then.' },
             },
             required: ['name', 'email', 'talkTitle', 'format', 'abstract', 'audience', 'bio'],
           },
@@ -828,6 +905,7 @@ const AGENT_PROMPT = agentPrompt((path) => new URL(path, Astro.site ?? 'https://
             setField('bio', input.bio);
             setField('experience', input.speakingExperience);
             setField('notes', input.notes);
+            setMonths(input.availableMonths ?? [], input.availableAnyMonth === true);
             const formatRadio = form.querySelector<HTMLInputElement>(`input[name="format"][value="${input.format}"]`);
             if (formatRadio) formatRadio.checked = true;
 
@@ -1365,6 +1443,51 @@ const AGENT_PROMPT = agentPrompt((path) => new URL(path, Astro.site ?? 'https://
   /* ─── Radio cards ───────────────────────────────────────────────────── */
   fieldset {
     border: none;
+  }
+
+  .month-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.4rem;
+  }
+
+  .month-chip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 1rem;
+    background: var(--surface);
+    border: 1.5px solid var(--field-border-soft);
+    border-radius: 999px;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: var(--text-soft);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+  }
+
+  .month-chip:hover { border-color: rgba(66, 133, 244, 0.4); }
+
+  /* The checkbox is hidden; the chip is the control you see. */
+  .month-chip input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  .month-chip:has(input:checked) {
+    border-color: var(--blue);
+    background: rgba(66, 133, 244, 0.15);
+    color: var(--fg);
+  }
+
+  .month-chip:has(input:focus-visible) {
+    outline: 3px solid var(--blue-text);
+    outline-offset: 3px;
   }
 
   .radio-group {
