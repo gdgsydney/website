@@ -31,7 +31,7 @@ If a page looks unstyled after a large CSS change, restart the dev server. It oc
 
 | Variable | Used for |
 |---|---|
-| `PUBLIC_MEETUP_PROPOSAL_URL` | Where the Speak form sends proposals: `/api/submit-meetup-proposal` on the back office (app.gdgsydney.com). Also printed in `llms.txt` for agents. See [Speak form](#speak-form). |
+| `PUBLIC_MEETUP_PROPOSAL_URL` | Where the Speak form sends proposals: `/api/submit-meetup-proposal` on the back office (app.gdgsydney.com). Also printed in `/speak.md` for agents. See [Speak form](#speak-form). |
 | `PUBLIC_GA_MEASUREMENT_ID` | Google Analytics 4 measurement ID for the `gdg-sydney` property. Leave empty to build without analytics. |
 
 ## Pages
@@ -53,7 +53,7 @@ If a page looks unstyled after a large CSS change, restart the dev server. It oc
 
 The site is meant to be easy for AI agents and LLM tools to read and use:
 
-- **`/llms.txt`** ([llmstxt.org](https://llmstxt.org)) is generated at build time by `src/pages/llms.txt.ts`. It summarises GDG Sydney, lists every page, and explains how to propose a talk. The DevFest, FAQ and Starter Guides sections are built from the same data as the pages, so they update themselves. When you add a page, add a line for it there too.
+- **`/llms.txt`** ([llmstxt.org](https://llmstxt.org)) is generated at build time by `src/pages/llms.txt.ts`. It summarises GDG Sydney, lists every page, and links to `/speak.md` for proposing a talk. The DevFest, FAQ and Starter Guides sections are built from the same data as the pages, so they update themselves. When you add a page, add a line for it there too.
 - **Live events aren't copied into `llms.txt`.** The homepage loads events, team and partners from Bevy in the browser, which agents that don't run JavaScript can't see. `llms.txt` points them at Bevy's public JSON instead, so it never goes stale between deploys.
 - **Structured data** (JSON-LD): Organization on the homepage, FAQPage on `/devfest`, Event on `/devfest/2026`, and Person on each speaker page.
 - **Proposing a talk:** see [Speak form](#speak-form).
@@ -105,9 +105,9 @@ Browsers can only post to it from gdgsydney.com and localhost:4321. The form als
 An agent can propose a talk for the person it's working with, in two ways:
 
 - **In a browser,** the Speak page registers a `submit_talk_proposal` tool through [WebMCP](https://github.com/webmachinelearning/webmcp) (`navigator.modelContext`). The tool fills in the visible form and sends it through the same code as the button, so the person sees what went. In browsers without WebMCP it does nothing, and agents fill in the form like a person would.
-- **Without a browser,** agents post JSON straight to the endpoint, following the "Proposing a talk" section of `/llms.txt`.
+- **Without a browser,** agents post JSON straight to the endpoint, following `/speak.md`, built by `src/pages/speak.md.ts` from `src/lib/proposalInstructions.ts`. `/llms.txt` summarises it and links there.
 
-The endpoint limits proposals to 3 per email address a day and 20 site-wide an hour, and labels ones sent from outside a browser "Sent by an agent" in the admin. Those limits live in devfest-sydney (`src/lib/meetupProposalLimits.ts`). If they change, update the numbers in `src/pages/llms.txt.ts` to match.
+The endpoint limits proposals to 3 per email address a day and 20 site-wide an hour, and labels ones sent from outside a browser "Sent by an agent" in the admin. Those limits live in devfest-sydney (`src/lib/meetupProposalLimits.ts`). If they change, update the numbers in `src/lib/proposalInstructions.ts` to match.
 
 ## Design and brand
 

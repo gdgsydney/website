@@ -1,7 +1,6 @@
 import type { APIRoute } from 'astro';
 import { EVENT, speakers, sessionForSpeaker, TRACKS } from '../lib/devfest2026';
 import { DEVFEST_FAQ } from '../lib/devfestFaq';
-import { formattingRulePhrases } from '../lib/formattingPrompt';
 import { STARTER_GUIDES, STARTER_GUIDE_GROUPS, starterGuideTimeLabel } from '../data/starterGuides';
 
 // Built into dist/llms.txt (https://llmstxt.org): a plain-text map of the site for AI agents
@@ -16,11 +15,6 @@ const BEVY_UPCOMING =
   'https://gdg.community.dev/api/event_slim/for_chapter/539/?page_size=10&status=Live&include_cohosted_events=true&visible_on_parent_chapter_only=true&order=start_date&fields=title,start_date,event_type_title,url,description_short,custom_tickets_url,venue_name,venue_city';
 const BEVY_PAST =
   'https://gdg.community.dev/api/event_slim/for_chapter/539/?page_size=10&status=Completed&include_cohosted_events=true&visible_on_parent_chapter_only=true&order=-start_date&fields=title,start_date,event_type_title,url';
-
-// The same endpoint the /speak form posts to (see .env.example). Its rate limits live in the
-// devfest-sydney app, src/lib/meetupProposalLimits.ts; keep the numbers below in step.
-const PROPOSAL_URL =
-  import.meta.env.PUBLIC_MEETUP_PROPOSAL_URL || 'https://app.gdgsydney.com/api/submit-meetup-proposal';
 
 const stripHtml =(html: string) => html.replace(/<[^>]+>/g, '');
 
@@ -72,7 +66,7 @@ The homepage lists events by loading them from Bevy, the community platform, in 
 ## Pages
 
 - [Home](${url('/')}): what GDG Sydney is, upcoming and past meetups, the team and partners
-- [Speak at a meetup](${url('/speak')}): how to propose a talk (20 to 30 minutes) or workshop (60 to 90 minutes); first-time speakers welcome, replies within a week. Agents can submit a proposal for someone: see "Proposing a talk" below.
+- [Speak at a meetup](${url('/speak')}): how to propose a talk (20 to 30 minutes) or workshop (60 to 90 minutes); first-time speakers welcome, replies within a week. Agents can submit a proposal for someone by following [the instructions for agents](${url('/speak.md')}).
 - [Starter Guides](${url('/guides')}): ${STARTER_GUIDES.length} short, self-paced official guides for Gemini, Firebase, Flutter, Google Cloud and more
 - [DevFest Sydney](${url('/devfest')}): the annual conference, with an FAQ
 - [DevFest Sydney 2026](${url('/devfest/2026')}): schedule, speakers, Builder Showcase and partners from the 2026 edition
@@ -81,47 +75,9 @@ The homepage lists events by loading them from Bevy, the community platform, in 
 
 ## Proposing a talk
 
-GDG Sydney welcomes talks and workshops for its monthly meetups from anyone, including first-time speakers, and the topic doesn't have to be a Google product. An agent may submit a proposal on someone's behalf, on these conditions:
+GDG Sydney welcomes talks and workshops for its monthly meetups from anyone, including first-time speakers. An agent may submit a proposal for the person it's working with, with their real name and email and their go-ahead on every field. In a browser, \`/speak\` offers a WebMCP \`submit_talk_proposal\` tool. Without a browser, post JSON to the proposal endpoint.
 
-- Submit only for the person you're working with, with their real name and email. The confirmation email goes to that address, and organisers reply to it.
-- Show them every field and get their go-ahead before sending. Write in their voice, and don't invent experience or credentials.
-- Send one proposal per talk. Limits apply: 3 proposals per email address a day, and a site-wide cap per hour.
-
-In a browser, open ${url('/speak')}. If the browser supports WebMCP, the page offers a \`submit_talk_proposal\` tool with the fields below; otherwise fill in and send the form. The tool fills in the visible form as it sends, so the person can see what went.
-
-Without a browser, send the proposal as JSON:
-
-\`\`\`
-POST ${PROPOSAL_URL}
-Content-Type: application/json
-
-{
-  "name": "Alex Chen",
-  "email": "alex@example.com",
-  "profileUrl": "https://linkedin.com/in/alexchen",
-  "talkTitle": "Building RAG apps with Vertex AI",
-  "format": "standard",
-  "abstract": "What attendees will learn and what problem it solves.",
-  "audience": "Developers curious about AI, no ML experience needed.",
-  "bio": "A few sentences about the speaker.",
-  "speakingExperience": "",
-  "notes": ""
-}
-\`\`\`
-
-Fields:
-
-- Required: \`name\`, \`email\`, \`talkTitle\`, \`format\`, \`abstract\`, \`audience\`, \`bio\`
-- Optional: \`profileUrl\` (a LinkedIn or website URL), \`speakingExperience\`, \`notes\` (preferred dates, AV needs, a co-presenter)
-- Length limits, in characters: \`name\` 120, \`email\` 254, \`profileUrl\` 300, \`talkTitle\` 200, \`abstract\` 2000, \`audience\` 1000, \`bio\` 2000, \`speakingExperience\` 1000, \`notes\` 1000. \`profileUrl\` can leave out \`https://\`.
-- \`format\`: \`standard\` (a 20 to 30 minute talk) or \`workshop\` (a 60 to 90 minute hands-on session)
-- \`abstract\`, \`audience\`, \`bio\`, \`speakingExperience\` and \`notes\` take light formatting: ${formattingRulePhrases((syntax) => `\`${syntax}\``).join(', ')}. 2 to 4 sentences is ideal for the abstract.
-
-Responses:
-
-- \`201\` \`{"ok": true}\`: received. The speaker gets a confirmation email, and an organiser replies within a week. The speaker can follow or edit it at https://app.gdgsydney.com/speaker/sign-in.
-- \`400\` \`{"message": "..."}\`: a field is missing or invalid. The message says which.
-- \`429\` \`{"message": "...", "retryAfterSeconds": 3600}\`: too many proposals. Wait, or email hello@gdgsydney.com.
+- [Instructions for agents](${url('/speak.md')}): the conditions, the endpoint, every field and its limits, and the responses
 
 ## DevFest Sydney
 

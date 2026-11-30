@@ -36,7 +36,7 @@ This is an [Astro 7](https://astro.build) project with React and Tailwind CSS 4.
 
 **Static assets:** Files in `public/` are served at the root path.
 
-**For AI agents:** `src/pages/llms.txt.ts` builds `/llms.txt`. When you add or rename a page, add its line there. The proposal rate limits it quotes must match `src/lib/meetupProposalLimits.ts` in the devfest-sydney repo. `/speak` registers a WebMCP `submit_talk_proposal` tool that shares the form's submit code, so a change to the form's fields means updating the tool's schema and the `llms.txt` field list too. See the README's "For AI agents" section.
+**For AI agents:** `src/pages/llms.txt.ts` builds `/llms.txt`. When you add or rename a page, add its line there. `/speak.md` (built from `src/lib/proposalInstructions.ts`) holds the instructions for agents proposing a talk; the rate limits it quotes must match `src/lib/meetupProposalLimits.ts` in the devfest-sydney repo. `/speak` registers a WebMCP `submit_talk_proposal` tool that shares the form's submit code, so a change to the form's fields means updating the tool's schema and the field list in `proposalInstructions.ts` too. See the README's "For AI agents" section.
 
 ## Branding
 
