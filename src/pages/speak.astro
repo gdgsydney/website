@@ -608,8 +608,10 @@ const AGENT_PROMPT = agentPrompt((path) => new URL(path, Astro.site ?? 'https://
     };
 
     // Sends whatever is in the form, for both the submit button and the agent tool below.
-    // Resolves to null on success, or the message shown to the person on failure.
-    const sendProposal = async (): Promise<string | null> => {
+    // Resolves to null on success, or the message shown to the person on failure. The agent
+    // tool passes via 'webmcp', which the API files as its own source so the admin can label
+    // the proposal "Sent by an agent".
+    const sendProposal = async (via?: 'webmcp'): Promise<string | null> => {
       btn.disabled = true;
       btn.textContent = 'Sending…';
       errorEl.replaceChildren();
@@ -628,6 +630,7 @@ const AGENT_PROMPT = agentPrompt((path) => new URL(path, Astro.site ?? 'https://
         speakingExperience: field('experience'),
         notes: field('notes'),
         companyWebsite: field('companyWebsite'),
+        ...(via ? { via } : {}),
       };
 
       let response: Response;
@@ -833,7 +836,7 @@ const AGENT_PROMPT = agentPrompt((path) => new URL(path, Astro.site ?? 'https://
               const invalid = FIELDS.find((name) => messageFor(name));
               return reply(`Not sent: the ${invalid ?? 'form'} field is missing or invalid. ${invalid ? messageFor(invalid) : ''}`.trim());
             }
-            const error = await sendProposal();
+            const error = await sendProposal('webmcp');
             return reply(
               error
                 ? `Not sent: ${error}`
