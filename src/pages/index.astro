@@ -204,14 +204,11 @@ const organizationJsonLd = {
 <style is:global>
   /* ─── Hero ──────────────────────────────────────────────────────────── */
   /* The landing page is the one deliberate exception to the shared --hero-h: its hero is
-     the heading set over three photos, then the next meetup, and fills the first screen. */
+     the heading set over a row of three photos, then the next meetup, at its own height,
+     so the upcoming events follow straight after. */
   .hero {
-    min-height: min(100svh, 980px);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding-top: calc(var(--header-h) + 0.5rem);
-    padding-bottom: clamp(2.5rem, 5vw, 4rem);
+    padding-top: calc(var(--header-h) + clamp(0.5rem, 3vw, 2.5rem));
+    padding-bottom: clamp(1rem, 3vw, 2rem);
   }
 
   /* One word per photo. Each panel is a size container, so the three words share one size
@@ -220,7 +217,7 @@ const organizationJsonLd = {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.75rem;
-    margin-bottom: clamp(2rem, 4vw, 3rem);
+    margin-bottom: clamp(2.5rem, 5vw, 3.5rem);
     font-weight: 700;
     line-height: 1;
     letter-spacing: -0.04em;
@@ -230,7 +227,7 @@ const organizationJsonLd = {
   .hero-moment {
     position: relative;
     display: block;
-    height: clamp(260px, 44svh, 440px);
+    height: clamp(190px, 30svh, 300px);
     border-radius: var(--radius-card);
     overflow: hidden;
     background: #141414;
@@ -260,7 +257,7 @@ const organizationJsonLd = {
     z-index: 1;
     left: clamp(1rem, 7cqi, 1.75rem);
     bottom: clamp(0.9rem, 6cqi, 1.5rem);
-    font-size: clamp(2rem, 18.5cqi, 5.25rem);
+    font-size: clamp(1.75rem, 13cqi, 3.75rem);
   }
 
   .hero-lower {
@@ -518,7 +515,7 @@ const organizationJsonLd = {
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     overflow: hidden;
-    font-size: clamp(1.25rem, 2vw, 1.5rem);
+    font-size: clamp(1.375rem, 2.4vw, 1.75rem);
     font-weight: 700;
     line-height: 1.2;
     letter-spacing: -0.02em;
@@ -1241,21 +1238,20 @@ const organizationJsonLd = {
      reads top to bottom and the next meetup lands on the first screen. */
   @media (max-width: 640px) {
     .hero {
-      min-height: 0;
       padding-top: calc(var(--header-h) - 0.5rem);
-      padding-bottom: 3rem;
+      padding-bottom: 1rem;
     }
     .hero-heading {
       grid-template-columns: minmax(0, 1fr);
       gap: 0.5rem;
       margin-bottom: 1.75rem;
     }
-    .hero-moment { height: clamp(84px, 12svh, 112px); }
+    .hero-moment { height: clamp(68px, 9svh, 84px); }
     .hero-moment::after {
       background: linear-gradient(90deg, rgba(20, 20, 20, 0.85) 0%, rgba(20, 20, 20, 0.45) 55%, rgba(20, 20, 20, 0.1) 100%);
     }
     .hero-moment-word {
-      font-size: clamp(2.25rem, 11cqi, 3rem);
+      font-size: clamp(1.75rem, 8.5cqi, 2.25rem);
       left: 1rem;
       bottom: 0.75rem;
     }
