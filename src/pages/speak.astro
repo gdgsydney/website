@@ -331,10 +331,9 @@ const AGENT_PROMPT = agentPrompt((path) => new URL(path, Astro.site ?? 'https://
 
           <div class="form-agent-note">
             <p>
-              Working with an AI agent? Give it this prompt, and it can send your proposal for you by following our <a href="/speak.md" target="_blank" rel="noopener" class="form-note-link">instructions for agents</a>. Check what it writes before it goes.
+              Working with an AI agent? Give it this prompt, and it can send your proposal for you. Check what it writes before it goes.
             </p>
-            <p class="agent-prompt" id="agent-prompt">{AGENT_PROMPT}</p>
-            <button type="button" class="format-copy" data-copy-text="agent-prompt">
+            <button type="button" class="format-copy agent-copy" data-copy-text={AGENT_PROMPT}>
               <svg viewBox="0 0 20 20" fill="currentColor" width="13" height="13" aria-hidden="true">
                 <path d="M7 3.5A1.5 1.5 0 0 1 8.5 2h3.879a1.5 1.5 0 0 1 1.06.44l3.122 3.12A1.5 1.5 0 0 1 17 6.622V12.5a1.5 1.5 0 0 1-1.5 1.5h-1v-3.379a3 3 0 0 0-.879-2.121L10.5 5.379A3 3 0 0 0 8.379 4.5H7v-1Z" />
                 <path d="M4.5 6A1.5 1.5 0 0 0 3 7.5v9A1.5 1.5 0 0 0 4.5 18h7a1.5 1.5 0 0 0 1.5-1.5v-5.879a1.5 1.5 0 0 0-.44-1.06L9.44 6.439A1.5 1.5 0 0 0 8.378 6H4.5Z" />
@@ -713,14 +712,13 @@ const AGENT_PROMPT = agentPrompt((path) => new URL(path, Astro.site ?? 'https://
       });
     });
 
-    // "Copy the prompt" under the form: copies the agent prompt shown above the button.
+    // "Copy the prompt" under the form: copies the agent prompt in the button's data-copy-text.
     document.querySelectorAll<HTMLButtonElement>('[data-copy-text]').forEach((button) => {
       const textEl = button.querySelector('.format-copy-text') as HTMLElement;
       const idleText = textEl.textContent ?? '';
       let resetTimer: number | undefined;
       button.addEventListener('click', async () => {
-        const source = document.getElementById(button.dataset.copyText ?? '');
-        const copied = await copyText(source?.textContent?.trim() ?? '');
+        const copied = await copyText(button.dataset.copyText ?? '');
         textEl.textContent = copied
           ? 'Copied. Paste it into your AI agent.'
           : "Couldn't copy. Your browser blocked the clipboard.";
@@ -1473,18 +1471,7 @@ const AGENT_PROMPT = agentPrompt((path) => new URL(path, Astro.site ?? 'https://
     padding-top: 1.25rem;
     border-top: 1px solid var(--border);
   }
-  .agent-prompt {
-    margin: 0.75rem 0 0.5rem;
-    padding: 0.75rem 1rem;
-    font-family: var(--mono);
-    font-size: 0.8rem;
-    line-height: 1.6;
-    color: var(--text-soft);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    overflow-wrap: anywhere;
-  }
+  .agent-copy { margin-top: 0.5rem; }
 
   .form-note-link {
     color: var(--text-soft);
