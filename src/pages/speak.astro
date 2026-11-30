@@ -3,8 +3,14 @@ import { Image } from 'astro:assets';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import FormattingHelp from '../components/FormattingHelp.astro';
 import { agentPrompt } from '../lib/proposalInstructions';
-// A speaker presenting at a past DevFest Sydney.
-import heroPhoto from '../assets/speak/hero.jpg';
+import devfest2026 from '../data/devfest-2026.json';
+// The room stays in view while the form scrolls: one real photo per step, crossfaded as the
+// speaker moves through it. All three are GDG Sydney's own event photos already on the site
+// (hero.jpg was this page's masthead; room.jpg and crowd.jpg are copies of public/hero-talk.jpg
+// and public/hero-crowd.jpg). Who is in them isn't recorded, so nothing names or credits them.
+import stagePhoto from '../assets/speak/hero.jpg';
+import roomPhoto from '../assets/speak/room.jpg';
+import crowdPhoto from '../assets/speak/crowd.jpg';
 
 // The speaker portal in the GDG Sydney back office (app.gdgsydney.com): proposals, edits and
 // the speaker profile, signed in by an emailed link. Its sign-in page, never a sign-in link.
@@ -12,6 +18,41 @@ const PORTAL_SIGN_IN_URL = 'https://app.gdgsydney.com/speaker/sign-in';
 
 // The prompt under the form for people working with an AI agent (src/lib/proposalInstructions.ts).
 const AGENT_PROMPT = agentPrompt((path) => new URL(path, Astro.site ?? 'https://gdgsydney.com').href);
+
+// Real talks from DevFest Sydney 2026, two beside each step, read from the archive so the
+// titles and names can't drift from it. Co-speakers share a title and are listed together.
+const TALKS_BY_STEP: string[][] = [
+  ['jess-lowe', 'phil-nash'],
+  ['suesi-tran', 'sharat-madanapalli'],
+  ['qasim-tariq', 'kartik-arora'],
+];
+interface StageTalk { title: string; speakers: string; href: string; workshop: boolean }
+const stageTalks: StageTalk[][] = TALKS_BY_STEP.map((slugs) =>
+  slugs.flatMap((slug) => {
+    const lead = devfest2026.speakers.find((speaker) => speaker.slug === slug);
+    if (!lead) return [];
+    const names = devfest2026.speakers
+      .filter((speaker) => speaker.talkTitle === lead.talkTitle)
+      .map((speaker) => speaker.name);
+    return [{
+      title: lead.talkTitle,
+      speakers: names.join(' and '),
+      href: `/devfest/2026/speakers/${lead.slug}`,
+      workshop: lead.format === 'workshop',
+    }];
+  })
+);
+
+const STEPS = [
+  { title: 'Your talk', next: 'Next: about you' },
+  { title: 'About you', next: 'Next: anything else' },
+  { title: 'Anything else', next: '' },
+];
+const photos = [
+  { src: stagePhoto, position: 'center 60%' },
+  { src: roomPhoto, position: 'center 40%' },
+  { src: crowdPhoto, position: 'center 45%' },
+];
 ---
 
 <SiteLayout
@@ -21,405 +62,413 @@ const AGENT_PROMPT = agentPrompt((path) => new URL(path, Astro.site ?? 'https://
   ogDescription="Give a talk or run a workshop at a GDG Sydney meetup. First-time speakers welcome, and we reply within a week."
   current="speak"
 >
+  <!-- The header is see-through over the top of the page and fills in once you scroll. The
+       stage below is sticky, so it can't be what the header watches: this strip is. -->
+  <div class="speak-top" data-hero aria-hidden="true"></div>
 
-  <!-- ══════════════════════════════ MASTHEAD ══════════════════════════════ -->
-  <section class="speak-masthead" aria-labelledby="speak-heading" data-hero>
-    <Image
-      src={heroPhoto}
-      alt=""
-      widths={[800, 1400, 2000]}
-      sizes="100vw"
-      class="speak-masthead-photo"
-      loading="eager"
-      fetchpriority="high"
-    />
-    <div class="speak-masthead-scrim" aria-hidden="true"></div>
-    <div class="container">
-      <div class="speak-masthead-inner">
-        <div class="speak-masthead-text">
-          <h1 class="speak-heading" id="speak-heading">
-            Share your<br />knowledge.
-          </h1>
-          <p class="speak-subheading">
-            Speak at a GDG Sydney meetup. We reply within a week.
+  <div class="speak">
+
+    <!-- ══════════════════════════ THE STAGE ══════════════════════════ -->
+    <section class="speak-stage" id="speak-stage" data-step="1" aria-labelledby="speak-heading">
+      <div class="stage-photos" aria-hidden="true">
+        {photos.map((photo, index) => (
+          <Image
+            src={photo.src}
+            alt=""
+            widths={[800, 1200, 1600]}
+            sizes="(min-width: 960px) 50vw, 100vw"
+            class="stage-photo"
+            data-photo={index + 1}
+            style={`object-position: ${photo.position}`}
+            loading={index === 0 ? 'eager' : 'lazy'}
+            fetchpriority={index === 0 ? 'high' : 'auto'}
+          />
+        ))}
+      </div>
+      <div class="stage-scrim" aria-hidden="true"></div>
+
+      <div class="stage-caption">
+        <h1 class="stage-heading" id="speak-heading">Share what<br />you know.</h1>
+        <p class="stage-lede">
+          Give a talk or run a workshop at a GDG Sydney meetup. First-time speakers are welcome,
+          your topic doesn't have to be a Google product, and we reply within a week.
+        </p>
+
+        <div class="stage-talks">
+          <p class="stage-talks-label" id="stage-talks-label">Given at DevFest Sydney 2026</p>
+          <div class="stage-talk-sets">
+            {stageTalks.map((talks, index) => (
+              <ul class="stage-talk-set" data-talks={index + 1} aria-labelledby="stage-talks-label" role="list">
+                {talks.map((talk) => (
+                  <li>
+                    <a href={talk.href} class="stage-talk">
+                      <span class="stage-talk-title">{talk.title}</span>
+                      <span class="stage-talk-who">{talk.speakers}{talk.workshop && ', workshop'}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════ THE FORM ═══════════════════════════ -->
+    <section class="speak-panel" id="propose" aria-label="Propose a talk">
+      <p class="panel-portal">
+        Already proposed, or spoken for us before? <a href={PORTAL_SIGN_IN_URL} target="_blank" rel="noopener" class="form-note-link">Sign in to the speaker portal</a> to follow and change your proposals.
+      </p>
+
+      <!-- Shown by the script; without it the form is one long page, which still reads fine. -->
+      <ol class="steps" id="speak-steps" aria-label="Proposal steps" role="list" hidden>
+        {STEPS.map((step, index) => (
+          <li>
+            <button type="button" class="step-tab" data-step-to={index + 1}>
+              <span class="step-tab-num">{index + 1}</span>
+              <span>{step.title}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+
+      <form class="speak-form" novalidate id="speaker-form">
+
+        <!-- Honeypot: hidden from people and screen readers; bots that fill it are ignored. -->
+        <div class="hp-field" aria-hidden="true">
+          <label>Company website <input type="text" name="companyWebsite" tabindex="-1" autocomplete="off" /></label>
+        </div>
+
+        <!-- The talk first, so the form starts with the idea rather than the person. Field
+             names, and the maxlength values, match the devfest-sydney API
+             (src/lib/meetupProposalLabels.ts), the WebMCP tool below and /speak.md (src/lib/proposalInstructions.ts). -->
+        <fieldset class="form-group" data-step-panel="1" aria-describedby="step-1-sub">
+          <legend class="step-legend"><h2 class="step-heading" tabindex="-1">Your talk</h2></legend>
+          <p class="step-sub" id="step-1-sub">Start with the idea. A working title is fine, and you can change it later in the speaker portal.</p>
+
+          <div class="field">
+            <label for="title" class="field-label">Title <span class="required" aria-hidden="true">*</span></label>
+            <input
+              id="title"
+              name="title"
+              type="text"
+              class="field-input"
+              placeholder="e.g. Building RAG apps with Vertex AI"
+              maxlength="200"
+              autocomplete="off"
+              aria-describedby="title-error"
+              required
+            />
+            <p class="field-error" id="title-error"></p>
+          </div>
+
+          <fieldset class="field" aria-describedby="format-hint format-error">
+            <legend class="field-label">Format <span class="required" aria-hidden="true">*</span></legend>
+            <p class="field-hint" id="format-hint">Not sure? Pick a standard talk.</p>
+            <div class="radio-group">
+              <label class="radio-card">
+                <input type="radio" name="format" value="standard" required />
+                <span class="radio-inner">
+                  <span class="radio-name">Standard talk</span>
+                  <span class="radio-sub">20 to 30 minutes, with time for questions</span>
+                </span>
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="format" value="workshop" required />
+                <span class="radio-inner">
+                  <span class="radio-name">Workshop</span>
+                  <span class="radio-sub">60 to 90 minutes, hands-on</span>
+                </span>
+              </label>
+            </div>
+            <p class="field-error" id="format-error"></p>
+          </fieldset>
+
+          <div class="field">
+            <label for="abstract" class="field-label">
+              Abstract <span class="required" aria-hidden="true">*</span>
+            </label>
+            <p class="field-hint" id="abstract-hint">
+              What will attendees learn? What problem does it solve? 2 to 4 sentences is ideal.
+            </p>
+            <details class="field-example">
+              <summary>See an example abstract</summary>
+              <p>
+                Retrieval-augmented generation lets a model answer from your own documents
+                instead of guessing. In this talk I'll build a small RAG app on Vertex AI live,
+                from splitting and embedding a set of docs to grounding Gemini's answers in
+                them and citing the sources. You'll leave knowing when RAG is worth the effort,
+                the mistakes that make its answers worse, and a starter repo to try on your
+                own data.
+              </p>
+            </details>
+            <textarea
+              id="abstract"
+              aria-describedby="abstract-hint abstract-error"
+              name="abstract"
+              class="field-input field-textarea"
+              placeholder="Start with the problem, then what people will take away."
+              rows="6"
+              maxlength="2000"
+              required
+            ></textarea>
+            <p class="field-error" id="abstract-error"></p>
+            <FormattingHelp for="abstract" label="talk abstract" />
+          </div>
+
+          <div class="field">
+            <label for="audience" class="field-label">
+              Target audience <span class="required" aria-hidden="true">*</span>
+            </label>
+            <p class="field-hint" id="audience-hint">Who will get the most out of it? What experience should they have?</p>
+            <textarea
+              id="audience"
+              aria-describedby="audience-hint audience-error"
+              name="audience"
+              class="field-input field-textarea"
+              placeholder="e.g. Developers curious about AI, no prior ML experience needed. Or: backend engineers familiar with distributed systems."
+              rows="3"
+              maxlength="1000"
+              required
+            ></textarea>
+            <p class="field-error" id="audience-error"></p>
+            <FormattingHelp for="audience" label="target audience" />
+          </div>
+        </fieldset>
+
+        <fieldset class="form-group" data-step-panel="2" aria-describedby="step-2-sub">
+          <legend class="step-legend"><h2 class="step-heading" tabindex="-1">About you</h2></legend>
+          <p class="step-sub" id="step-2-sub">So we know who to reply to. Never spoken before? That's fine, say so below.</p>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="name" class="field-label">Full name <span class="required" aria-hidden="true">*</span></label>
+              <input
+                id="name"
+                name="name"
+                type="text"
+                class="field-input"
+                placeholder="e.g. Alex Chen"
+                maxlength="120"
+                aria-describedby="name-error"
+                required
+                autocomplete="name"
+              />
+              <p class="field-error" id="name-error"></p>
+            </div>
+            <div class="field">
+              <label for="email" class="field-label">Email <span class="required" aria-hidden="true">*</span></label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                class="field-input"
+                placeholder="e.g. alex@example.com"
+                maxlength="254"
+                spellcheck="false"
+                aria-describedby="email-error"
+                required
+                autocomplete="email"
+              />
+              <p class="field-error" id="email-error"></p>
+            </div>
+          </div>
+
+          <!-- Plain text with a URL keyboard: the API adds https:// itself, so a bare
+               "linkedin.com/in/you" is fine and the browser's stricter url check isn't. -->
+          <div class="field">
+            <label for="profile" class="field-label">
+              LinkedIn or website
+              <span class="field-optional">(optional)</span>
+            </label>
+            <input
+              id="profile"
+              name="profile"
+              type="text"
+              inputmode="url"
+              autocapitalize="off"
+              spellcheck="false"
+              class="field-input"
+              placeholder="e.g. linkedin.com/in/yourname"
+              maxlength="300"
+              aria-describedby="profile-error"
+              autocomplete="url"
+            />
+            <p class="field-error" id="profile-error"></p>
+          </div>
+
+          <div class="field">
+            <label for="bio" class="field-label">
+              Speaker bio <span class="required" aria-hidden="true">*</span>
+            </label>
+            <p class="field-hint" id="bio-hint">A few sentences about you and what you work on. Your role and what you're into is plenty.</p>
+            <textarea
+              id="bio"
+              aria-describedby="bio-hint bio-error"
+              name="bio"
+              class="field-input field-textarea"
+              placeholder="e.g. I'm a software engineer at … and I spend most of my time on …"
+              rows="3"
+              maxlength="2000"
+              required
+            ></textarea>
+            <p class="field-error" id="bio-error"></p>
+            <FormattingHelp for="bio" label="speaker bio" />
+          </div>
+
+          <div class="field">
+            <label for="experience" class="field-label">
+              Speaking experience
+              <span class="field-optional">(optional)</span>
+            </label>
+            <textarea
+              id="experience"
+              aria-describedby="experience-error"
+              name="experience"
+              class="field-input field-textarea"
+              placeholder="Have you spoken at meetups or conferences before? Doesn't matter if not. First-time speakers are very welcome."
+              rows="3"
+              maxlength="1000"
+            ></textarea>
+            <p class="field-error" id="experience-error"></p>
+            <FormattingHelp for="experience" label="speaking experience" />
+          </div>
+        </fieldset>
+
+        <fieldset class="form-group" data-step-panel="3" aria-describedby="step-3-sub">
+          <legend class="step-legend"><h2 class="step-heading" tabindex="-1">Anything else</h2></legend>
+          <p class="step-sub" id="step-3-sub">Both optional. Then send it.</p>
+          <!-- The months are added by the script below, so they always start from next month
+               on a static page. Without JavaScript the form can't send anyway. Stored on the
+               proposal as availableMonths / availableAnyMonth (devfest-sydney's
+               src/lib/meetupMonths.ts). -->
+          <fieldset class="field" aria-describedby="months-hint">
+            <legend class="field-label">
+              Which months could you present in?
+              <span class="field-optional">(optional)</span>
+            </legend>
+            <p class="field-hint" id="months-hint">
+              We plan to meet on the first Wednesday evening of each month. Dates aren't set yet, so pick every month that could work.
+            </p>
+            <div class="month-group" id="month-group">
+              <label class="month-chip">
+                <input type="checkbox" name="anyMonth" value="any" aria-label="I could present in any month" />
+                <span>Any month</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="field">
+            <label for="notes" class="field-label">
+              Notes for the organisers
+              <span class="field-optional">(optional)</span>
+            </label>
+            <textarea
+              id="notes"
+              aria-describedby="notes-error"
+              name="notes"
+              class="field-input field-textarea"
+              placeholder="Timing we should know about, AV requirements, co-presenter, etc."
+              rows="3"
+              maxlength="1000"
+            ></textarea>
+            <p class="field-error" id="notes-error"></p>
+            <FormattingHelp for="notes" label="notes" />
+          </div>
+
+          <p class="form-note">
+            <span class="required" aria-hidden="true">*</span> Required.
+            You'll get a confirmation email, and a reply within a week.{' '}
+            <a href="/privacy" target="_blank" rel="noopener" class="form-note-link">How we use your details</a>
           </p>
-          <a href="#propose" class="speak-jump">
-            Propose a talk
+        </fieldset>
+
+        <div class="form-footer">
+          <button type="button" class="btn btn-ghost btn-step" id="back-btn" hidden>
             <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16" aria-hidden="true">
-              <path fill-rule="evenodd" d="M10 3a.75.75 0 0 1 .75.75v10.638l3.96-4.158a.75.75 0 1 1 1.08 1.04l-5.25 5.5a.75.75 0 0 1-1.08 0l-5.25-5.5a.75.75 0 1 1 1.08-1.04l3.96 4.158V3.75A.75.75 0 0 1 10 3Z" clip-rule="evenodd" />
+              <path fill-rule="evenodd" d="M17 10a.75.75 0 0 1-.75.75H5.612l4.158 3.96a.75.75 0 1 1-1.04 1.08l-5.5-5.25a.75.75 0 0 1 0-1.08l5.5-5.25a.75.75 0 1 1 1.04 1.08L5.612 9.25H16.25A.75.75 0 0 1 17 10Z" clip-rule="evenodd" />
             </svg>
+            Back
+          </button>
+          <button type="button" class="btn btn-primary btn-step" id="next-btn" hidden>
+            <span id="next-label">{STEPS[0].next}</span>
+            <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16" aria-hidden="true">
+              <path fill-rule="evenodd" d="M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z" clip-rule="evenodd" />
+            </svg>
+          </button>
+          <button type="submit" class="btn btn-primary btn-step" id="submit-btn">
+            Send my proposal
+            <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16" aria-hidden="true">
+              <path fill-rule="evenodd" d="M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z" clip-rule="evenodd" />
+            </svg>
+          </button>
+          <p class="draft-status" id="draft-status"></p>
+        </div>
+
+        <!-- Always in the page and filled in by the script, so screen readers announce it. -->
+        <div class="form-error" id="form-error" role="alert"></div>
+
+      </form>
+
+      <div class="form-success" id="form-success" hidden>
+        <div class="success-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="28" height="28">
+            <path d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h2 class="success-title" id="success-title" tabindex="-1">Proposal received</h2>
+        <p class="success-body">
+          Thanks for putting your hand up. A confirmation email is on its way to{' '}<strong id="success-email">your inbox</strong>, and we'll reply within a week.
+        </p>
+        <p class="success-body">
+          Follow it, or make changes until we've decided, in the <a href={PORTAL_SIGN_IN_URL} class="form-note-link">speaker portal</a>. Sign in with the email you used.
+        </p>
+      </div>
+
+      <div class="panel-after">
+        <div class="after-block">
+          <h2 class="after-title">What happens next</h2>
+          <ol class="next-steps" role="list">
+            <li>
+              <span class="next-step-num" aria-hidden="true">1</span>
+              <span><strong>You get a confirmation email</strong> as soon as it's sent.</span>
+            </li>
+            <li>
+              <span class="next-step-num" aria-hidden="true">2</span>
+              <span><strong>An organiser reads it</strong> and replies within a week.</span>
+            </li>
+            <li>
+              <span class="next-step-num" aria-hidden="true">3</span>
+              <span><strong>You can change it</strong> in the speaker portal until we've decided.</span>
+            </li>
+          </ol>
+        </div>
+
+        <div class="after-block">
+          <h2 class="after-title">Working with an AI agent?</h2>
+          <p class="after-text">
+            Give it this prompt, and it can send your proposal for you. Check what it writes before it goes.
+          </p>
+          <button type="button" class="format-copy agent-copy" data-copy-text={AGENT_PROMPT}>
+            <svg viewBox="0 0 20 20" fill="currentColor" width="13" height="13" aria-hidden="true">
+              <path d="M7 3.5A1.5 1.5 0 0 1 8.5 2h3.879a1.5 1.5 0 0 1 1.06.44l3.122 3.12A1.5 1.5 0 0 1 17 6.622V12.5a1.5 1.5 0 0 1-1.5 1.5h-1v-3.379a3 3 0 0 0-.879-2.121L10.5 5.379A3 3 0 0 0 8.379 4.5H7v-1Z" />
+              <path d="M4.5 6A1.5 1.5 0 0 0 3 7.5v9A1.5 1.5 0 0 0 4.5 18h7a1.5 1.5 0 0 0 1.5-1.5v-5.879a1.5 1.5 0 0 0-.44-1.06L9.44 6.439A1.5 1.5 0 0 0 8.378 6H4.5Z" />
+            </svg>
+            <span class="format-copy-text" aria-live="polite">Copy the prompt</span>
+          </button>
+        </div>
+
+        <div class="after-block">
+          <h2 class="after-title">Questions?</h2>
+          <a href="mailto:hello@gdgsydney.com" class="info-email">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="15" height="15" aria-hidden="true">
+              <path d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            hello@gdgsydney.com
           </a>
         </div>
       </div>
-    </div>
-  </section>
-
-  <!-- ══════════════════════════════ MAIN ═════════════════════════════════ -->
-  <div class="speak-body">
-    <div class="container">
-      <div class="speak-layout">
-
-        <!-- The form comes first in the source, so phones and screen readers reach it before
-             the sidebar. On wide screens the grid puts the sidebar back on the left. -->
-        <section class="speak-form-wrap" id="propose" aria-labelledby="form-heading">
-          <h2 class="form-heading" id="form-heading">Submit a talk proposal</h2>
-          <p class="form-portal-note">
-            Already proposed, or spoken for us before? <a href={PORTAL_SIGN_IN_URL} target="_blank" rel="noopener" class="form-note-link">Sign in to the speaker portal</a> to follow and change your proposals and keep your speaker profile up to date.
-          </p>
-
-          <form
-            class="speak-form"
-            novalidate
-            id="speaker-form"
-          >
-
-            <!-- Honeypot: hidden from people and screen readers; bots that fill it are ignored. -->
-            <div class="hp-field" aria-hidden="true">
-              <label>Company website <input type="text" name="companyWebsite" tabindex="-1" autocomplete="off" /></label>
-            </div>
-
-            <!-- The talk first, so the form starts with the idea rather than the person. Field
-                 names, and the maxlength values, match the devfest-sydney API
-                 (src/lib/meetupProposalLabels.ts), the WebMCP tool below and /speak.md (src/lib/proposalInstructions.ts). -->
-            <fieldset class="form-group">
-              <legend class="form-group-title">Your talk</legend>
-
-              <div class="field">
-                <label for="title" class="field-label">Title <span class="required" aria-hidden="true">*</span></label>
-                <input
-                  id="title"
-                  name="title"
-                  type="text"
-                  class="field-input"
-                  placeholder="e.g. Building RAG apps with Vertex AI"
-                  maxlength="200"
-                  autocomplete="off"
-                  aria-describedby="title-error"
-                  required
-                />
-                <p class="field-error" id="title-error"></p>
-              </div>
-
-              <fieldset class="field" aria-describedby="format-hint format-error">
-                <legend class="field-label">Format <span class="required" aria-hidden="true">*</span></legend>
-                <p class="field-hint" id="format-hint">Not sure? Pick a standard talk.</p>
-                <div class="radio-group">
-                  <label class="radio-card">
-                    <input type="radio" name="format" value="standard" required />
-                    <span class="radio-inner">
-                      <span class="radio-name">Standard talk</span>
-                      <span class="radio-sub">20 to 30 minutes, with time for questions</span>
-                    </span>
-                  </label>
-                  <label class="radio-card">
-                    <input type="radio" name="format" value="workshop" required />
-                    <span class="radio-inner">
-                      <span class="radio-name">Workshop</span>
-                      <span class="radio-sub">60 to 90 minutes, hands-on</span>
-                    </span>
-                  </label>
-                </div>
-                <p class="field-error" id="format-error"></p>
-              </fieldset>
-
-              <div class="field">
-                <label for="abstract" class="field-label">
-                  Abstract <span class="required" aria-hidden="true">*</span>
-                </label>
-                <p class="field-hint" id="abstract-hint">
-                  What will attendees learn? What problem does it solve? 2 to 4 sentences is ideal.
-                </p>
-                <details class="field-example">
-                  <summary>See an example abstract</summary>
-                  <p>
-                    Retrieval-augmented generation lets a model answer from your own documents
-                    instead of guessing. In this talk I'll build a small RAG app on Vertex AI live,
-                    from splitting and embedding a set of docs to grounding Gemini's answers in
-                    them and citing the sources. You'll leave knowing when RAG is worth the effort,
-                    the mistakes that make its answers worse, and a starter repo to try on your
-                    own data.
-                  </p>
-                </details>
-                <textarea
-                  id="abstract"
-                  aria-describedby="abstract-hint abstract-error"
-                  name="abstract"
-                  class="field-input field-textarea"
-                  placeholder="Start with the problem, then what people will take away."
-                  rows="6"
-                  maxlength="2000"
-                  required
-                ></textarea>
-                <p class="field-error" id="abstract-error"></p>
-                <FormattingHelp for="abstract" label="talk abstract" />
-              </div>
-
-              <div class="field">
-                <label for="audience" class="field-label">
-                  Target audience <span class="required" aria-hidden="true">*</span>
-                </label>
-                <p class="field-hint" id="audience-hint">Who will get the most out of it? What experience should they have?</p>
-                <textarea
-                  id="audience"
-                  aria-describedby="audience-hint audience-error"
-                  name="audience"
-                  class="field-input field-textarea"
-                  placeholder="e.g. Developers curious about AI, no prior ML experience needed. Or: backend engineers familiar with distributed systems."
-                  rows="3"
-                  maxlength="1000"
-                  required
-                ></textarea>
-                <p class="field-error" id="audience-error"></p>
-                <FormattingHelp for="audience" label="target audience" />
-              </div>
-            </fieldset>
-
-            <fieldset class="form-group">
-              <legend class="form-group-title">About you</legend>
-
-              <div class="field-row">
-                <div class="field">
-                  <label for="name" class="field-label">Full name <span class="required" aria-hidden="true">*</span></label>
-                  <input
-                    id="name"
-                    name="name"
-                    type="text"
-                    class="field-input"
-                    placeholder="e.g. Alex Chen"
-                    maxlength="120"
-                    aria-describedby="name-error"
-                    required
-                    autocomplete="name"
-                  />
-                  <p class="field-error" id="name-error"></p>
-                </div>
-                <div class="field">
-                  <label for="email" class="field-label">Email <span class="required" aria-hidden="true">*</span></label>
-                  <input
-                    id="email"
-                    name="email"
-                    type="email"
-                    class="field-input"
-                    placeholder="e.g. alex@example.com"
-                    maxlength="254"
-                    spellcheck="false"
-                    aria-describedby="email-error"
-                    required
-                    autocomplete="email"
-                  />
-                  <p class="field-error" id="email-error"></p>
-                </div>
-              </div>
-
-              <!-- Plain text with a URL keyboard: the API adds https:// itself, so a bare
-                   "linkedin.com/in/you" is fine and the browser's stricter url check isn't. -->
-              <div class="field">
-                <label for="profile" class="field-label">
-                  LinkedIn or website
-                  <span class="field-optional">(optional)</span>
-                </label>
-                <input
-                  id="profile"
-                  name="profile"
-                  type="text"
-                  inputmode="url"
-                  autocapitalize="off"
-                  spellcheck="false"
-                  class="field-input"
-                  placeholder="e.g. linkedin.com/in/yourname"
-                  maxlength="300"
-                  aria-describedby="profile-error"
-                  autocomplete="url"
-                />
-                <p class="field-error" id="profile-error"></p>
-              </div>
-
-              <div class="field">
-                <label for="bio" class="field-label">
-                  Speaker bio <span class="required" aria-hidden="true">*</span>
-                </label>
-                <p class="field-hint" id="bio-hint">A few sentences about you and what you work on. Your role and what you're into is plenty.</p>
-                <textarea
-                  id="bio"
-                  aria-describedby="bio-hint bio-error"
-                  name="bio"
-                  class="field-input field-textarea"
-                  placeholder="e.g. I'm a software engineer at … and I spend most of my time on …"
-                  rows="3"
-                  maxlength="2000"
-                  required
-                ></textarea>
-                <p class="field-error" id="bio-error"></p>
-                <FormattingHelp for="bio" label="speaker bio" />
-              </div>
-
-              <div class="field">
-                <label for="experience" class="field-label">
-                  Speaking experience
-                  <span class="field-optional">(optional)</span>
-                </label>
-                <textarea
-                  id="experience"
-                  aria-describedby="experience-error"
-                  name="experience"
-                  class="field-input field-textarea"
-                  placeholder="Have you spoken at meetups or conferences before? Doesn't matter if not. First-time speakers are very welcome."
-                  rows="3"
-                  maxlength="1000"
-                ></textarea>
-                <p class="field-error" id="experience-error"></p>
-                <FormattingHelp for="experience" label="speaking experience" />
-              </div>
-            </fieldset>
-
-            <fieldset class="form-group">
-              <legend class="form-group-title">Anything else</legend>
-              <!-- The months are added by the script below, so they always start from next month
-                   on a static page. Without JavaScript the form can't send anyway. Stored on the
-                   proposal as availableMonths / availableAnyMonth (devfest-sydney's
-                   src/lib/meetupMonths.ts). -->
-              <fieldset class="field" aria-describedby="months-hint">
-                <legend class="field-label">
-                  Which months could you present in?
-                  <span class="field-optional">(optional)</span>
-                </legend>
-                <p class="field-hint" id="months-hint">
-                  We plan to meet on the first Wednesday evening of each month. Dates aren't set yet, so pick every month that could work.
-                </p>
-                <div class="month-group" id="month-group">
-                  <label class="month-chip">
-                    <input type="checkbox" name="anyMonth" value="any" aria-label="I could present in any month" />
-                    <span>Any month</span>
-                  </label>
-                </div>
-              </fieldset>
-
-              <div class="field">
-                <label for="notes" class="field-label">
-                  Notes for the organisers
-                  <span class="field-optional">(optional)</span>
-                </label>
-                <textarea
-                  id="notes"
-                  aria-describedby="notes-error"
-                  name="notes"
-                  class="field-input field-textarea"
-                  placeholder="Timing we should know about, AV requirements, co-presenter, etc."
-                  rows="3"
-                  maxlength="1000"
-                ></textarea>
-                <p class="field-error" id="notes-error"></p>
-                <FormattingHelp for="notes" label="notes" />
-              </div>
-            </fieldset>
-
-            <div class="form-footer">
-              <p class="form-note">
-                <span class="required" aria-hidden="true">*</span> Required.
-                You'll get a confirmation email, and a reply within a week. You can change your
-                proposal afterwards in the speaker portal.{' '}
-                <a href="/privacy" target="_blank" rel="noopener" class="form-note-link">How we use your details</a>
-              </p>
-              <p class="draft-status" id="draft-status"></p>
-              <button type="submit" class="btn btn-primary btn-submit" id="submit-btn">
-                Send my proposal
-                <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16" aria-hidden="true">
-                  <path fill-rule="evenodd" d="M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z" clip-rule="evenodd" />
-                </svg>
-              </button>
-            </div>
-
-            <!-- Always in the page and filled in by the script, so screen readers announce it. -->
-            <div class="form-error" id="form-error" role="alert"></div>
-
-          </form>
-
-          <div class="form-success" id="form-success" hidden>
-            <div class="success-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="28" height="28">
-                <path d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </div>
-            <h3 class="success-title" id="success-title" tabindex="-1">Proposal received</h3>
-            <p class="success-body">
-              Thanks for putting your hand up. A confirmation email is on its way to{' '}<strong id="success-email">your inbox</strong>, and we'll reply within a week.
-            </p>
-            <p class="success-body">
-              Follow it, or make changes until we've decided, in the <a href={PORTAL_SIGN_IN_URL} class="form-note-link">speaker portal</a>. Sign in with the email you used.
-            </p>
-          </div>
-
-          <div class="form-agent-note">
-            <p>
-              Working with an AI agent? Give it this prompt, and it can send your proposal for you. Check what it writes before it goes.
-            </p>
-            <button type="button" class="format-copy agent-copy" data-copy-text={AGENT_PROMPT}>
-              <svg viewBox="0 0 20 20" fill="currentColor" width="13" height="13" aria-hidden="true">
-                <path d="M7 3.5A1.5 1.5 0 0 1 8.5 2h3.879a1.5 1.5 0 0 1 1.06.44l3.122 3.12A1.5 1.5 0 0 1 17 6.622V12.5a1.5 1.5 0 0 1-1.5 1.5h-1v-3.379a3 3 0 0 0-.879-2.121L10.5 5.379A3 3 0 0 0 8.379 4.5H7v-1Z" />
-                <path d="M4.5 6A1.5 1.5 0 0 0 3 7.5v9A1.5 1.5 0 0 0 4.5 18h7a1.5 1.5 0 0 0 1.5-1.5v-5.879a1.5 1.5 0 0 0-.44-1.06L9.44 6.439A1.5 1.5 0 0 0 8.378 6H4.5Z" />
-              </svg>
-              <span class="format-copy-text" aria-live="polite">Copy the prompt</span>
-            </button>
-          </div>
-        </section>
-
-        <aside class="speak-info" aria-label="Why speak at GDG Sydney">
-
-          <div class="info-block">
-            <h2 class="info-label">Why speak?</h2>
-            <ul class="info-list" role="list">
-              <li class="info-item">
-                <span class="info-dot" aria-hidden="true"></span>
-                Talk to a room of developers who came to learn
-              </li>
-              <li class="info-item">
-                <span class="info-dot" aria-hidden="true"></span>
-                Get known in Sydney's developer community
-              </li>
-              <li class="info-item">
-                <span class="info-dot" aria-hidden="true"></span>
-                First-time speakers are welcome
-              </li>
-              <li class="info-item">
-                <span class="info-dot" aria-hidden="true"></span>
-                Your topic doesn't have to be a Google product
-              </li>
-            </ul>
-          </div>
-
-          <!-- Replaces a pair of static format cards that repeated the form's own choice. -->
-          <div class="info-block">
-            <h2 class="info-label">What happens next</h2>
-            <ol class="next-steps" role="list">
-              <li>
-                <span class="next-step-num" aria-hidden="true">1</span>
-                <span><strong>You get a confirmation email</strong> as soon as it's sent.</span>
-              </li>
-              <li>
-                <span class="next-step-num" aria-hidden="true">2</span>
-                <span><strong>An organiser reads it</strong> and replies within a week.</span>
-              </li>
-              <li>
-                <span class="next-step-num" aria-hidden="true">3</span>
-                <span><strong>You can change it</strong> in the speaker portal until we've decided.</span>
-              </li>
-            </ol>
-          </div>
-
-          <div class="info-block">
-            <h2 class="info-label">Questions?</h2>
-            <a href="mailto:hello@gdgsydney.com" class="info-email">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="15" height="15" aria-hidden="true">
-                <path d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-              hello@gdgsydney.com
-            </a>
-          </div>
-
-        </aside>
-
-      </div>
-    </div>
+    </section>
   </div>
 
   <script>
@@ -531,16 +580,102 @@ const AGENT_PROMPT = agentPrompt((path) => new URL(path, Astro.site ?? 'https://
 
     const checkField = (name: FieldName) => setError(name, messageFor(name));
 
-    // Marks every invalid field and moves focus to the first one. True when all are valid.
-    const checkAll = (): boolean => {
+    // ── Steps ────────────────────────────────────────────────────────────
+    // The form is three fieldsets; the script shows one at a time and the stage beside it
+    // follows (its data-step picks the photo and the talks). Next checks only the step it's
+    // on. Without JavaScript all three show, and the step controls stay hidden.
+    const STEP_COUNT = 3;
+    const STEP_OF: Record<FieldName, number> = {
+      title: 1, format: 1, abstract: 1, audience: 1,
+      name: 2, email: 2, profile: 2, bio: 2, experience: 2,
+      notes: 3,
+    };
+    const NEXT_LABELS = ['Next: about you', 'Next: anything else'];
+    const stage = document.getElementById('speak-stage') as HTMLElement;
+    const stepsNav = document.getElementById('speak-steps') as HTMLElement;
+    const stepPanels = Array.from(form.querySelectorAll<HTMLFieldSetElement>('[data-step-panel]'));
+    const stepTabs = Array.from(stepsNav.querySelectorAll<HTMLButtonElement>('[data-step-to]'));
+    const backBtn = document.getElementById('back-btn') as HTMLButtonElement;
+    const nextBtn = document.getElementById('next-btn') as HTMLButtonElement;
+    const nextLabel = document.getElementById('next-label') as HTMLElement;
+    let currentStep = 1;
+
+    const showStep = (step: number, moveFocus: boolean) => {
+      currentStep = step;
+      stepPanels.forEach((panel, index) => { panel.hidden = index + 1 !== step; });
+      stepTabs.forEach((tab, index) => {
+        if (index + 1 === step) tab.setAttribute('aria-current', 'step');
+        else tab.removeAttribute('aria-current');
+        tab.classList.toggle('is-done', index + 1 < step);
+      });
+      stage.dataset.step = String(step);
+      backBtn.hidden = step === 1;
+      nextBtn.hidden = step === STEP_COUNT;
+      btn.hidden = step !== STEP_COUNT;
+      if (step < STEP_COUNT) nextLabel.textContent = NEXT_LABELS[step - 1];
+      if (!moveFocus) return;
+      // On a phone the steps can be above the window after a long step: bring them back.
+      if (stepsNav.getBoundingClientRect().top < 0) stepsNav.scrollIntoView({ block: 'start' });
+      stepPanels[step - 1].querySelector<HTMLElement>('.step-heading')?.focus({ preventScroll: true });
+    };
+
+    // Marks the invalid fields in one step and returns the first, or undefined if it's fine.
+    const checkStep = (step: number): Control | undefined => {
       let first: Control | undefined;
       for (const name of FIELDS) {
+        if (STEP_OF[name] !== step) continue;
         checkField(name);
         if (!first && messageFor(name)) first = controlsFor(name)[0];
       }
-      first?.focus();
+      return first;
+    };
+
+    // Moves forward to a step, stopping on the first earlier step with a problem.
+    const goForward = (target: number) => {
+      for (let step = currentStep; step < target; step += 1) {
+        const invalid = checkStep(step);
+        if (invalid) {
+          if (step !== currentStep) showStep(step, false);
+          invalid.focus();
+          return;
+        }
+      }
+      showStep(target, true);
+    };
+
+    stepTabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => {
+        const target = index + 1;
+        if (target > currentStep) goForward(target);
+        else if (target < currentStep) showStep(target, true);
+      });
+    });
+    nextBtn.addEventListener('click', () => goForward(currentStep + 1));
+    backBtn.addEventListener('click', () => showStep(currentStep - 1, true));
+
+    // Marks every invalid field and moves focus to the first one, opening its step. True
+    // when all are valid.
+    const checkAll = (): boolean => {
+      let first: FieldName | undefined;
+      for (const name of FIELDS) {
+        checkField(name);
+        if (!first && messageFor(name)) first = name;
+      }
+      if (first) {
+        if (STEP_OF[first] !== currentStep) showStep(STEP_OF[first], false);
+        controlsFor(first)[0].focus();
+      }
       return !first;
     };
+
+    const focusField = (name: FieldName) => {
+      if (STEP_OF[name] !== currentStep) showStep(STEP_OF[name], false);
+      controlsFor(name)[0]?.focus();
+    };
+
+    form.classList.add('is-stepped');
+    stepsNav.hidden = false;
+    showStep(1, false);
 
     const edited = new Set<string>();
     const onEdit = (event: Event) => {
@@ -731,7 +866,7 @@ const AGENT_PROMPT = agentPrompt((path) => new URL(path, Astro.site ?? 'https://
           const fieldName = fieldForServerMessage(message);
           if (fieldName) {
             setError(fieldName, message);
-            controlsFor(fieldName)[0]?.focus();
+            focusField(fieldName);
           }
         }
         showError(message);
@@ -741,6 +876,7 @@ const AGENT_PROMPT = agentPrompt((path) => new URL(path, Astro.site ?? 'https://
       clearDraft();
       successEmail.textContent = payload.email;
       form.hidden = true;
+      stepsNav.hidden = true;
       successEl.hidden = false;
       // The button that had focus is gone; put focus on the result so it's announced.
       successTitle.focus();
@@ -749,6 +885,8 @@ const AGENT_PROMPT = agentPrompt((path) => new URL(path, Astro.site ?? 'https://
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      // Enter in a field before the last step means Next, not send.
+      if (currentStep < STEP_COUNT) { goForward(currentStep + 1); return; }
       if (!checkAll()) return;
       await sendProposal();
     });
@@ -922,6 +1060,8 @@ const AGENT_PROMPT = agentPrompt((path) => new URL(path, Astro.site ?? 'https://
               const invalid = FIELDS.find((name) => messageFor(name));
               return reply(`Not sent: the ${invalid ?? 'form'} field is missing or invalid. ${invalid ? messageFor(invalid) : ''}`.trim());
             }
+            // Show the last step, so the person sees it go and any message under it.
+            showStep(STEP_COUNT, false);
             const error = await sendProposal('webmcp');
             return reply(
               error
@@ -939,180 +1079,350 @@ const AGENT_PROMPT = agentPrompt((path) => new URL(path, Astro.site ?? 'https://
 </SiteLayout>
 
 <style is:global>
-  /* ─── Speak masthead ────────────────────────────────────────────────── */
-  .speak-masthead {
+  /* ─── Layout: the stage holds one side while the form scrolls beside it ─── */
+  .speak-top {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 200px;
+    pointer-events: none;
+  }
+
+  .speak {
+    display: grid;
+    grid-template-columns: 1fr;
+    background: var(--bg);
+  }
+
+  @media (min-width: 960px) {
+    .speak { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  }
+
+  /* Steps, buttons and the result set their own display, which would beat the hidden
+     attribute the script toggles. */
+  .speak [hidden] { display: none !important; }
+
+  /* Keeps a focused field clear of the sticky Back/Next bar when the browser scrolls to it. */
+  html:has(.speak-form.is-stepped) { scroll-padding-bottom: 6.5rem; }
+
+  .speak ::selection { background: rgba(66, 133, 244, 0.45); color: var(--fg); }
+
+  /* ─── The stage ─────────────────────────────────────────────────────── */
+  .speak-stage {
     position: relative;
     overflow: hidden;
     background: var(--ink);
-    min-height: var(--hero-h);
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    padding-top: calc(var(--header-h) + 3rem);
-    padding-bottom: 3.5rem;
-    border-bottom: 1px solid var(--border);
+    padding: calc(var(--header-h) + 3rem) clamp(1.25rem, 5vw, 3.5rem) 2.5rem;
   }
 
-  /* Background photo, darkened so the type reads first (see --hero-photo-filter). */
-  .speak-masthead-photo {
+  @media (min-width: 960px) {
+    .speak-stage {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      min-height: 640px;
+      padding-bottom: clamp(2.5rem, 6vh, 4rem);
+      /* The caption starts on the header logo's line (the site container's left edge). */
+      padding-left: max(clamp(1.25rem, 5vw, 3.5rem), calc((100vw - 1160px) / 2 + clamp(1.25rem, 5vw, 3rem)));
+    }
+  }
+
+  .stage-photos { position: absolute; inset: 0; }
+
+  /* One photo per step. The leaving photo fades; the arriving one comes into focus as it
+     settles, which is the one moment of motion on the page. */
+  .stage-photo {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center 30%;
-    filter: var(--hero-photo-filter);
+    opacity: 0;
+    filter: var(--hero-photo-filter) blur(0);
+    transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  /* Heavier at the top (behind the transparent header), the left and the bottom where
-     the text sits; clearer on the right so the speaker shows. */
-  .speak-masthead-scrim {
+  .speak-stage[data-step="1"] .stage-photo[data-photo="1"],
+  .speak-stage[data-step="2"] .stage-photo[data-photo="2"],
+  .speak-stage[data-step="3"] .stage-photo[data-photo="3"] {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .stage-photo {
+      transform: scale(1.06);
+      filter: var(--hero-photo-filter) blur(8px);
+      transition:
+        opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 1.4s cubic-bezier(0.16, 1, 0.3, 1),
+        filter 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .speak-stage[data-step="1"] .stage-photo[data-photo="1"],
+    .speak-stage[data-step="2"] .stage-photo[data-photo="2"],
+    .speak-stage[data-step="3"] .stage-photo[data-photo="3"] {
+      transform: none;
+      filter: var(--hero-photo-filter) blur(0);
+    }
+  }
+
+  /* Dark behind the header, clear through the middle, heavy at the foot where the words sit. */
+  .stage-scrim {
     position: absolute;
     inset: 0;
     background:
-      linear-gradient(180deg, rgba(20, 20, 20, 0.7) 0, rgba(20, 20, 20, 0) 180px),
-      linear-gradient(90deg, rgba(20, 20, 20, 0.85) 0%, rgba(20, 20, 20, 0.45) 50%, rgba(20, 20, 20, 0.1) 100%),
-      linear-gradient(0deg, rgba(20, 20, 20, 0.85) 0%, rgba(20, 20, 20, 0) 55%);
+      linear-gradient(180deg, rgba(20, 20, 20, 0.8) 0, rgba(20, 20, 20, 0) 260px),
+      linear-gradient(0deg, rgba(20, 20, 20, 0.94) 0%, rgba(20, 20, 20, 0.75) 38%, rgba(20, 20, 20, 0) 75%);
   }
 
-  .speak-masthead .container { position: relative; width: 100%; }
-
-  @media (max-width: 700px) {
-    .speak-masthead-scrim { background: linear-gradient(0deg, rgba(20, 20, 20, 0.92) 15%, rgba(20, 20, 20, 0.6) 100%); }
-  }
-
-  .speak-masthead-inner {
-    display: flex;
-    flex-direction: column;
-    gap: 2.5rem;
-  }
-
-  @media (min-width: 700px) {
-    .speak-masthead-inner {
-      flex-direction: row;
-      align-items: flex-end;
-      justify-content: space-between;
+  /* Phones: the words fill most of the band, so the dark sits under them and eases off
+     toward the top, where the room shows through. */
+  @media (max-width: 959px) {
+    .stage-scrim {
+      background:
+        linear-gradient(180deg, rgba(20, 20, 20, 0.65) 0, rgba(20, 20, 20, 0) 140px),
+        linear-gradient(0deg, rgba(20, 20, 20, 0.92) 0%, rgba(20, 20, 20, 0.7) 45%, rgba(20, 20, 20, 0.15) 100%);
     }
   }
 
-  .speak-heading {
-    font-size: clamp(3rem, 8vw, 5.5rem);
+  .stage-caption {
+    position: relative;
+    max-width: 36rem;
+  }
+
+  .stage-heading {
+    font-size: clamp(2.75rem, 5.4vw, 4.75rem);
     font-weight: 700;
-    line-height: 1.0;
-    letter-spacing: -0.04em;
+    line-height: 1;
+    letter-spacing: -0.035em;
     color: var(--fg);
+    text-wrap: balance;
+  }
+
+  .stage-lede {
+    margin-top: 1.1rem;
+    max-width: 40ch;
+    font-size: clamp(1rem, 1.3vw, 1.125rem);
+    line-height: 1.55;
+    color: var(--text);
+  }
+
+  .stage-talks { margin-top: clamp(1.75rem, 4vh, 2.75rem); }
+
+  .stage-talks-label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-soft);
     margin-bottom: 0.75rem;
   }
 
-  .speak-subheading {
-    font-size: 1.05rem;
-    line-height: 1.5;
-    color: rgba(255, 255, 255, 0.85);
-    margin-bottom: 1.5rem;
-  }
+  /* The three sets share one cell, so the caption doesn't jump as they swap. */
+  .stage-talk-sets { display: grid; }
 
-  /* Straight to the form: on a phone it starts well below the masthead. */
-  .speak-jump {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    min-height: 44px;
-    padding-inline: 1.25rem;
-    border-radius: 100px;
-    border: 1.5px solid rgba(255, 255, 255, 0.4);
-    font-size: 0.95rem;
-    font-weight: 700;
-    color: var(--fg);
-    text-decoration: none;
-    transition: border-color 0.15s ease, background 0.15s ease;
-  }
-  .speak-jump:hover { border-color: var(--fg); background: rgba(255, 255, 255, 0.06); }
-
-  /* ─── Speak layout ──────────────────────────────────────────────────── */
-  .speak-body {
-    padding-block: clamp(3rem, 6vw, 5rem);
-  }
-
-  .speak-layout {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 3.5rem;
-  }
-
-  /* The form is first in the source; on wide screens the sidebar goes back on the left. */
-  @media (min-width: 960px) {
-    .speak-layout {
-      grid-template-columns: 260px 1fr;
-      gap: 5rem;
-      align-items: start;
-    }
-    .speak-info { grid-column: 1; grid-row: 1; }
-    .speak-form-wrap { grid-column: 2; grid-row: 1; }
-  }
-
-  /* ─── Info sidebar ──────────────────────────────────────────────────── */
-  .speak-info {
+  .stage-talk-set {
+    grid-area: 1 / 1;
     display: flex;
     flex-direction: column;
-    gap: 2.5rem;
-  }
-
-  /* Sticky, but never taller than the window, so its last link can't end up out of reach. */
-  @media (min-width: 960px) {
-    .speak-info {
-      position: sticky;
-      top: calc(var(--header-h) + 2rem);
-      max-height: calc(100svh - var(--header-h) - 3rem);
-      overflow-y: auto;
-    }
-  }
-
-  .info-block {
-    display: flex;
-    flex-direction: column;
-    gap: 0.875rem;
-  }
-
-  .info-label {
-    font-family: var(--sans);
-    font-size: 1.125rem;
-    font-weight: 700;
-    letter-spacing: -0.015em;
-    line-height: 1.2;
-    color: var(--fg);
-  }
-
-  .info-list {
-    display: flex;
-    flex-direction: column;
-    gap: 0.65rem;
+    gap: 0.25rem;
     list-style: none;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.4s ease, visibility 0s linear 0.4s;
   }
 
-  .info-item {
+  .speak-stage[data-step="1"] .stage-talk-set[data-talks="1"],
+  .speak-stage[data-step="2"] .stage-talk-set[data-talks="2"],
+  .speak-stage[data-step="3"] .stage-talk-set[data-talks="3"] {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 0.5s ease 0.15s;
+  }
+
+  .stage-talk {
     display: flex;
-    align-items: flex-start;
-    gap: 0.625rem;
+    flex-direction: column;
+    gap: 0.1rem;
+    padding-block: 0.45rem;
+    text-decoration: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+  }
+
+  .stage-talk-title {
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--fg);
+    text-underline-offset: 3px;
+  }
+
+  .stage-talk-who {
     font-size: 0.875rem;
+    color: var(--text-soft);
+  }
+
+  .stage-talk:hover .stage-talk-title { text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.5); }
+  .stage-talk:focus-visible {
+    outline: 2px solid var(--blue-text);
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+
+  /* Phones: a short band, one talk, so the form starts high on the page. */
+  @media (max-width: 959px) {
+    .stage-talk-set li + li { display: none; }
+  }
+
+  /* ─── The panel ─────────────────────────────────────────────────────── */
+  .speak-panel {
+    min-width: 0;
+    padding: 2.25rem clamp(1.25rem, 5vw, 4.5rem) clamp(3rem, 8vh, 5rem);
+  }
+
+  @media (min-width: 960px) {
+    .speak-panel { padding-top: calc(var(--header-h) + 2.5rem); }
+  }
+
+  .speak-panel > * { max-width: 38rem; }
+
+  .panel-portal {
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--text-soft);
+    margin-bottom: 2rem;
+  }
+
+  /* ─── Steps ─────────────────────────────────────────────────────────── */
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    list-style: none;
+    margin-bottom: 2.25rem;
+  }
+
+  .step-tab {
+    display: flex;
+    align-items: baseline;
+    gap: 0.45rem;
+    width: 100%;
+    min-height: 44px;
+    padding: 0.8rem 0 0;
+    background: none;
+    border: none;
+    border-top: 3px solid rgba(255, 255, 255, 0.15);
+    font-family: var(--sans);
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-align: left;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.3s ease;
+  }
+
+  .step-tab:hover { color: var(--text); }
+  .step-tab.is-done { border-top-color: rgba(138, 180, 248, 0.55); color: var(--text-soft); }
+  .step-tab[aria-current="step"] { border-top-color: var(--blue); color: var(--fg); font-weight: 700; }
+  .step-tab:focus-visible { outline: 2px solid var(--blue-text); outline-offset: 4px; border-radius: 2px; }
+
+  .step-tab-num {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 420px) {
+    .step-tab { font-size: 0.82rem; }
+  }
+
+  /* ─── Form ──────────────────────────────────────────────────────────── */
+  .speak-form {
+    display: flex;
+    flex-direction: column;
+    gap: 2.75rem;
+    /* Empty radio rings, and text boxes on hover: 3:1 against both the page and the field.
+       Text boxes rest on the softer border (about 2:1), a deliberate call for a calmer form;
+       their fill and label still mark them, and they firm up on hover and go blue on focus. */
+    --field-border: rgba(255, 255, 255, 0.36);
+    --field-border-soft: rgba(255, 255, 255, 0.22);
+  }
+
+  /* With the steps on, one is shown at a time; the gap between the step and the buttons is
+     the step's own. */
+  .speak-form.is-stepped { gap: 2rem; }
+
+  /* Your talk / About you / Anything else. */
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    min-width: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .speak-form.is-stepped .form-group:not([hidden]) {
+      animation: step-in 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  }
+
+  @keyframes step-in {
+    from { opacity: 0; transform: translateY(14px); }
+  }
+
+  /* A legend sits outside the fieldset's flex flow, so its gap is a margin. */
+  .step-legend { width: 100%; margin-bottom: 0.6rem; }
+
+  .step-heading {
+    width: fit-content;
+    font-size: clamp(1.75rem, 3vw, 2.25rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+    color: var(--fg);
+  }
+  .step-heading:focus { outline: none; }
+  .step-heading:focus-visible { outline: 2px solid var(--blue-text); outline-offset: 4px; border-radius: 4px; }
+
+  .step-sub {
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--text-soft);
+  }
+
+  .field-input { caret-color: var(--blue-text); }
+
+  /* ─── After the form ────────────────────────────────────────────────── */
+  .panel-after {
+    display: grid;
+    gap: 2rem;
+    margin-top: 3.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .after-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .after-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--fg);
+  }
+
+  .after-text {
+    font-size: 0.9rem;
     line-height: 1.6;
     color: var(--text-soft);
   }
 
-  /* One colour: the bullets are a list, not four categories. */
-  .info-dot {
-    background: var(--blue);
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    flex-shrink: 0;
-    margin-top: 0.42em;
-  }
-
-  /* What happens next: three numbered steps. */
   .next-steps {
     display: flex;
     flex-direction: column;
-    gap: 0.85rem;
+    gap: 0.75rem;
     list-style: none;
   }
 
@@ -1135,8 +1445,8 @@ const AGENT_PROMPT = agentPrompt((path) => new URL(path, Astro.site ?? 'https://
     flex-shrink: 0;
     border-radius: 50%;
     border: 1px solid rgba(255, 255, 255, 0.36);
+    font-family: var(--mono);
     font-size: 0.75rem;
-    font-weight: 700;
     color: var(--fg);
     font-variant-numeric: tabular-nums;
   }
@@ -1145,65 +1455,15 @@ const AGENT_PROMPT = agentPrompt((path) => new URL(path, Astro.site ?? 'https://
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    font-size: 0.85rem;
+    width: fit-content;
+    min-height: 44px;
+    font-size: 0.9rem;
     font-weight: 500;
     color: var(--blue-text);
     text-decoration: none;
-    transition: opacity 0.15s ease;
+    text-underline-offset: 3px;
   }
-  .info-email:hover { opacity: 0.75; }
-
-  /* ─── Form ──────────────────────────────────────────────────────────── */
-  .speak-form-wrap {
-    min-width: 0;
-  }
-
-  .form-heading {
-    font-size: clamp(1.25rem, 2.5vw, 1.6rem);
-    font-weight: 700;
-    letter-spacing: -0.025em;
-    color: var(--fg);
-    margin-bottom: 2rem;
-    line-height: 1.15;
-  }
-
-  /* Sits between the heading and the form, so the heading's gap moves below it. */
-  .form-heading:has(+ .form-portal-note) { margin-bottom: 0.75rem; }
-
-  .form-portal-note {
-    font-size: 0.875rem;
-    line-height: 1.6;
-    color: var(--text-soft);
-    margin-bottom: 2rem;
-  }
-  .speak-form {
-    display: flex;
-    flex-direction: column;
-    gap: 2.75rem;
-    /* Empty radio rings, and text boxes on hover: 3:1 against both the page and the field.
-       Text boxes rest on the softer border (about 2:1), a deliberate call for a calmer form;
-       their fill and label still mark them, and they firm up on hover and go blue on focus. */
-    --field-border: rgba(255, 255, 255, 0.36);
-    --field-border-soft: rgba(255, 255, 255, 0.22);
-  }
-
-  /* Your talk / About you / Anything else. */
-  .form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-    min-width: 0;
-  }
-
-  /* No rule under it: the space between groups does the separating. */
-  .form-group-title {
-    font-size: 1.2rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    color: var(--fg);
-    margin-bottom: 1rem;
-    width: 100%;
-  }
+  .info-email:hover { text-decoration: underline; }
 
   .field-row {
     display: grid;
@@ -1575,13 +1835,28 @@ const AGENT_PROMPT = agentPrompt((path) => new URL(path, Astro.site ?? 'https://
   }
 
   /* ─── Form footer ───────────────────────────────────────────────────── */
+  /* Back on the left, the way forward on the right; the draft line under both. */
   .form-footer {
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1rem;
-    padding-top: 0.5rem;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
   }
+  #next-btn,
+  #submit-btn { margin-left: auto; }
+
+  /* With the steps on, the buttons ride along the bottom of the window while a long step
+     scrolls, so the way forward is always in view. */
+  .speak-form.is-stepped .form-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    margin-inline: -0.75rem;
+    padding: 0.875rem 0.75rem calc(0.875rem + env(safe-area-inset-bottom));
+    background: linear-gradient(180deg, rgba(30, 30, 30, 0.85), var(--bg) 35%);
+    border-top: 1px solid var(--border);
+  }
+  .form-footer .draft-status { flex-basis: 100%; }
 
   /* The reassurance at the moment of sending, so it reads as body text, not fine print. */
   .form-note {
@@ -1597,15 +1872,7 @@ const AGENT_PROMPT = agentPrompt((path) => new URL(path, Astro.site ?? 'https://
   }
   .draft-status:empty { display: none; }
 
-  .form-agent-note {
-    font-size: 0.85rem;
-    line-height: 1.6;
-    color: var(--muted);
-    margin-top: 2.5rem;
-    padding-top: 1.25rem;
-    border-top: 1px solid var(--border);
-  }
-  .agent-copy { margin-top: 0.5rem; }
+  .agent-copy { min-height: 44px; font-size: 0.875rem; }
 
   .form-note-link {
     color: var(--text-soft);
@@ -1615,7 +1882,7 @@ const AGENT_PROMPT = agentPrompt((path) => new URL(path, Astro.site ?? 'https://
   }
   .form-note-link:hover { color: var(--fg); }
 
-  .btn-submit {
+  .btn-step {
     min-height: 48px;
     padding: 0.75em 1.75em;
     font-size: 1rem;
@@ -1624,7 +1891,9 @@ const AGENT_PROMPT = agentPrompt((path) => new URL(path, Astro.site ?? 'https://
 
   /* Phones: full width, in easy reach of either thumb. */
   @media (max-width: 560px) {
-    .btn-submit { width: 100%; justify-content: center; }
+    .btn-step { justify-content: center; padding-inline: 1.25em; }
+    #next-btn,
+    #submit-btn { flex: 1; }
   }
 
   /* ─── Honeypot ──────────────────────────────────────────────────────── */

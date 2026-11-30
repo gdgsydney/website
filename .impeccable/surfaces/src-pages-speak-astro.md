@@ -19,6 +19,12 @@ STORY: The visitor sees a real room and real talks people like them gave, believ
 
 FIRST VIEWPORT: Desktop: left half is a full-height photo held still while the right half scrolls; over its lower third, the headline "Share what you know.", a one-line lede, and three real DevFest 2026 talk titles with speakers. Right half: a returning-speaker portal line, a three-part step indicator (Your talk, About you, Anything else), step 1's heading and fields, Next button above the fold. Phone: a short photo band with the headline, then the step indicator and step 1 within the first screen and a half.
 
-FORM: Sticky photo split with a stepped form, second of my seven grounded structures to reach the table (dealt as card two), signature interaction: changing step crossfades the photo to the next room and swaps the talk titles, while the step panel slides in. seed: ae33980b52a07b05
+FORM: Sticky photo split with a stepped form, second of my seven grounded structures to reach the table (dealt as card two), signature interaction: changing step crossfades the photo to the next room and swaps the talk titles, while the step panel slides in. seed:ae33980b52a07b05
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+
+## Adaptations (recorded after the finish review)
+
+- Talk titles: two per step on desktop, one on phones, so the phone band stays short and the form starts on the first screen and a half.
+- Phones: the stage is a band at the top that scrolls away; on a step change the page scrolls to the step indicator, so the crossfade is a desktop moment. The indicator carries progress on phones.
+- Next sits in a sticky bar at the bottom of the panel, since step 1 is taller than a 900px window.
