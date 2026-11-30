@@ -62,11 +62,6 @@ const PORTAL_SIGN_IN_URL = 'https://app.gdgsydney.com/speaker/sign-in';
           <p class="form-portal-note">
             Already proposed, or spoken for us before? <a href={PORTAL_SIGN_IN_URL} target="_blank" rel="noopener" class="form-note-link">Sign in to the speaker portal</a> to follow and change your proposals and keep your speaker profile up to date.
           </p>
-          <!-- For people working with an AI agent, which reads this page but rarely checks
-               /llms.txt unprompted. /llms.txt has the field list and the rules for agents. -->
-          <p class="form-portal-note">
-            Working with an AI agent? It can send this for you: point it to <a href="/llms.txt" class="form-note-link">gdgsydney.com/llms.txt</a>.
-          </p>
 
           <form
             class="speak-form"
@@ -1064,7 +1059,6 @@ const PORTAL_SIGN_IN_URL = 'https://app.gdgsydney.com/speaker/sign-in';
     color: var(--text-soft);
     margin-bottom: 2rem;
   }
-  .form-portal-note:has(+ .form-portal-note) { margin-bottom: 0.5rem; }
   .speak-form {
     display: flex;
     flex-direction: column;
