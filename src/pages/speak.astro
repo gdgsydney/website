@@ -76,7 +76,7 @@ const PORTAL_SIGN_IN_URL = 'https://app.gdgsydney.com/speaker/sign-in';
 
             <!-- The talk first, so the form starts with the idea rather than the person. Field
                  names, and the maxlength values, match the devfest-sydney API
-                 (src/lib/meetupProposalLabels.ts), the WebMCP tool below and /llms.txt. -->
+                 (src/lib/meetupProposalLabels.ts), the WebMCP tool below and /speak.md (src/lib/proposalInstructions.ts). -->
             <fieldset class="form-group">
               <legend class="form-group-title">Your talk</legend>
 
@@ -326,7 +326,7 @@ const PORTAL_SIGN_IN_URL = 'https://app.gdgsydney.com/speaker/sign-in';
           </div>
 
           <p class="form-agent-note">
-            Drafting with an AI assistant? It can send your proposal for you by following our <a href="/llms.txt" target="_blank" rel="noopener" class="form-note-link">instructions for agents</a>. Check what it writes before it goes.
+            Drafting with an AI assistant? It can send your proposal for you by following our <a href="/speak.md" target="_blank" rel="noopener" class="form-note-link">instructions for agents</a>. Check what it writes before it goes.
           </p>
         </section>
 
@@ -728,7 +728,7 @@ const PORTAL_SIGN_IN_URL = 'https://app.gdgsydney.com/speaker/sign-in';
     // web standard, so this does nothing where the browser doesn't offer it. The tool fills
     // in the visible form before sending, so the person sees exactly what went, and the
     // page then shows the usual success or error message. Agents without a browser use the
-    // same endpoint directly; both are described in /llms.txt.
+    // same endpoint directly; both are described in /speak.md.
     type ProposalInput = {
       name: string;
       email: string;
