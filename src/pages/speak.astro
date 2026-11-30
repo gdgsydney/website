@@ -1224,7 +1224,7 @@ const photos = [
     grid-area: 1 / 1;
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+    gap: 0.9rem;
     list-style: none;
     visibility: hidden;
     opacity: 0;
@@ -1243,9 +1243,7 @@ const photos = [
     display: flex;
     flex-direction: column;
     gap: 0.1rem;
-    padding-block: 0.45rem;
     text-decoration: none;
-    border-top: 1px solid rgba(255, 255, 255, 0.16);
   }
 
   .stage-talk-title {
@@ -1395,9 +1393,7 @@ const photos = [
   .panel-after {
     display: grid;
     gap: 2rem;
-    margin-top: 3.5rem;
-    padding-top: 2rem;
-    border-top: 1px solid var(--border);
+    margin-top: 4.5rem;
   }
 
   .after-block {
@@ -1527,7 +1523,8 @@ const photos = [
   .field-example p {
     margin-top: 0.6rem;
     padding: 0.85rem 1rem;
-    border-left: 1px solid var(--field-border);
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: 10px;
     line-height: 1.65;
     max-width: 62ch;
   }
@@ -1852,9 +1849,9 @@ const photos = [
     bottom: 0;
     z-index: 5;
     margin-inline: -0.75rem;
-    padding: 0.875rem 0.75rem calc(0.875rem + env(safe-area-inset-bottom));
-    background: linear-gradient(180deg, rgba(30, 30, 30, 0.85), var(--bg) 35%);
-    border-top: 1px solid var(--border);
+    /* No rule on top: the fill fades in over the first 1.25rem, so the step slides under it. */
+    padding: 1.5rem 0.75rem calc(0.875rem + env(safe-area-inset-bottom));
+    background: linear-gradient(180deg, rgba(30, 30, 30, 0), var(--bg) 1.25rem);
   }
   .form-footer .draft-status { flex-basis: 100%; }
 
