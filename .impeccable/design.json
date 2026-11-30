@@ -1,0 +1,522 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-30T22:43:55+00:00",
+  "title": "Design System: GDG Sydney",
+  "extensions": {
+    "colorMeta": {
+      "core-blue": {
+        "role": "primary",
+        "displayName": "Google Blue",
+        "canonical": "#4285F4",
+        "tonalRamp": [
+          "#10213c",
+          "#17386e",
+          "#184da5",
+          "#1461e0",
+          "#3d80f0",
+          "#78a4ed",
+          "#b2c9f0",
+          "#ebf0fa"
+        ]
+      },
+      "blue-text": {
+        "role": "primary",
+        "displayName": "Light Blue",
+        "canonical": "#8ab4f8",
+        "tonalRamp": [
+          "#11213c",
+          "#17386e",
+          "#184ea4",
+          "#1562e0",
+          "#3d81f0",
+          "#78a5ed",
+          "#b2caf0",
+          "#ebf1f9"
+        ]
+      },
+      "core-green": {
+        "role": "secondary",
+        "displayName": "Google Green",
+        "canonical": "#34A853",
+        "tonalRamp": [
+          "#193320",
+          "#285c36",
+          "#35884b",
+          "#3eb75e",
+          "#61cc7e",
+          "#90d5a2",
+          "#bfe3c9",
+          "#eef7f0"
+        ]
+      },
+      "green-text": {
+        "role": "secondary",
+        "displayName": "Light Green",
+        "canonical": "#81c995",
+        "tonalRamp": [
+          "#1c3022",
+          "#2f563a",
+          "#3f7e50",
+          "#4da866",
+          "#6ebf85",
+          "#98cda7",
+          "#c3dfcb",
+          "#eff6f1"
+        ]
+      },
+      "core-yellow": {
+        "role": "secondary",
+        "displayName": "Google Yellow",
+        "canonical": "#f9ab00",
+        "tonalRamp": [
+          "#3f2f0e",
+          "#735511",
+          "#ad7c0f",
+          "#eda508",
+          "#fbbc32",
+          "#f5cb70",
+          "#f4deae",
+          "#faf5ea"
+        ]
+      },
+      "yellow-text": {
+        "role": "secondary",
+        "displayName": "Light Yellow",
+        "canonical": "#fdd663",
+        "tonalRamp": [
+          "#3e320e",
+          "#725a13",
+          "#ab8411",
+          "#eab20b",
+          "#f9c734",
+          "#f3d272",
+          "#f3e2af",
+          "#faf6ea"
+        ]
+      },
+      "core-red": {
+        "role": "secondary",
+        "displayName": "Google Red",
+        "canonical": "#EA4335",
+        "tonalRamp": [
+          "#3a1512",
+          "#6a211b",
+          "#9f281e",
+          "#d72c1d",
+          "#e85145",
+          "#e8857d",
+          "#edb9b5",
+          "#f9edec"
+        ]
+      },
+      "red-text": {
+        "role": "secondary",
+        "displayName": "Light Red",
+        "canonical": "#f28b82",
+        "tonalRamp": [
+          "#3a1612",
+          "#6a211b",
+          "#9f281e",
+          "#d72c1d",
+          "#e85245",
+          "#e8857d",
+          "#edb9b5",
+          "#f9edec"
+        ]
+      },
+      "black-02-page": {
+        "role": "neutral",
+        "displayName": "Black 02",
+        "canonical": "#1e1e1e",
+        "tonalRamp": [
+          "#262626",
+          "#424242",
+          "#5e5e5e",
+          "#7a7a7a",
+          "#969696",
+          "#b2b2b2",
+          "#d1d1d1",
+          "#f2f2f2"
+        ]
+      },
+      "ink-band": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#141414",
+        "tonalRamp": [
+          "#262626",
+          "#424242",
+          "#5e5e5e",
+          "#7a7a7a",
+          "#969696",
+          "#b2b2b2",
+          "#d1d1d1",
+          "#f2f2f2"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface",
+        "canonical": "#272727",
+        "tonalRamp": [
+          "#262626",
+          "#424242",
+          "#5e5e5e",
+          "#7a7a7a",
+          "#969696",
+          "#b2b2b2",
+          "#d1d1d1",
+          "#f2f2f2"
+        ]
+      },
+      "surface-raised": {
+        "role": "neutral",
+        "displayName": "Raised Surface",
+        "canonical": "#303030",
+        "tonalRamp": [
+          "#262626",
+          "#424242",
+          "#5e5e5e",
+          "#7a7a7a",
+          "#969696",
+          "#b2b2b2",
+          "#d1d1d1",
+          "#f2f2f2"
+        ]
+      },
+      "off-white": {
+        "role": "neutral",
+        "displayName": "Off White",
+        "canonical": "#f0f0f0",
+        "tonalRamp": [
+          "#262626",
+          "#424242",
+          "#5e5e5e",
+          "#7a7a7a",
+          "#969696",
+          "#b2b2b2",
+          "#d1d1d1",
+          "#f2f2f2"
+        ]
+      },
+      "body-text": {
+        "role": "neutral",
+        "displayName": "Body Grey",
+        "canonical": "#d6d6d4",
+        "tonalRamp": [
+          "#272726",
+          "#434341",
+          "#60605c",
+          "#7d7d78",
+          "#999994",
+          "#b4b4b1",
+          "#d2d2d0",
+          "#f2f2f2"
+        ]
+      },
+      "soft-text": {
+        "role": "neutral",
+        "displayName": "Soft Grey",
+        "canonical": "#b4b4b0",
+        "tonalRamp": [
+          "#272726",
+          "#444441",
+          "#60605c",
+          "#7d7d77",
+          "#999994",
+          "#b4b4b1",
+          "#d2d2d0",
+          "#f2f2f2"
+        ]
+      },
+      "muted-text": {
+        "role": "neutral",
+        "displayName": "Muted Grey",
+        "canonical": "#9aa0a6",
+        "tonalRamp": [
+          "#252628",
+          "#3f4245",
+          "#595e63",
+          "#737a82",
+          "#90969d",
+          "#aeb2b7",
+          "#cfd1d3",
+          "#f2f2f3"
+        ]
+      },
+      "on-accent": {
+        "role": "neutral",
+        "displayName": "On Accent",
+        "canonical": "#1e1e1e",
+        "tonalRamp": [
+          "#262626",
+          "#424242",
+          "#5e5e5e",
+          "#7a7a7a",
+          "#969696",
+          "#b2b2b2",
+          "#d1d1d1",
+          "#f2f2f2"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "rgba(255, 255, 255, 0.1)"
+      },
+      "field-border": {
+        "role": "neutral",
+        "displayName": "Field Border",
+        "canonical": "rgba(255, 255, 255, 0.36)"
+      },
+      "field-border-soft": {
+        "role": "neutral",
+        "displayName": "Field Border Soft",
+        "canonical": "rgba(255, 255, 255, 0.22)"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "One per page: the hero or /speak stage heading."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section titles and, a step smaller, the /speak step headings."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Small headings: talk titles, option names, the success title."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Ledes and running text, 40ch to 62ch."
+      },
+      "body-small": {
+        "displayName": "Body small",
+        "purpose": "Secondary copy, notes and error text."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Form labels and button labels."
+      },
+      "nav": {
+        "displayName": "Nav",
+        "purpose": "Header links."
+      },
+      "data": {
+        "displayName": "Data",
+        "purpose": "Google Sans Code for times, step numbers and counts only."
+      }
+    },
+    "shadows": [
+      {
+        "name": "button-rest",
+        "value": "0 1px 2px rgba(0, 0, 0, 0.35)",
+        "purpose": "Solid primary button at rest."
+      },
+      {
+        "name": "button-lift",
+        "value": "0 6px 16px rgba(0, 0, 0, 0.4)",
+        "purpose": "Primary button hover, with a 1px rise."
+      },
+      {
+        "name": "popover",
+        "value": "0 10px 30px rgba(0, 0, 0, 0.45)",
+        "purpose": "The formatting tooltip on /speak."
+      },
+      {
+        "name": "selection-glow",
+        "value": "0 0 0 3px rgba(66, 133, 244, 0.12)",
+        "purpose": "A focused field or a selected radio card."
+      }
+    ],
+    "motion": [
+      {
+        "name": "state",
+        "value": "0.15s ease",
+        "purpose": "Hover, border and colour changes on controls."
+      },
+      {
+        "name": "chrome",
+        "value": "0.22s to 0.25s ease",
+        "purpose": "Header fill, phone menu, cross-page view transition."
+      },
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Stage photo crossfade (0.7s), photo settle (1.4s scale, 0.9s blur) and the step panel rising 14px (0.5s)."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "0.01ms",
+        "purpose": "Every animation and transition under prefers-reduced-motion: reduce."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "radio-two-up",
+        "value": "420px"
+      },
+      {
+        "name": "field-row",
+        "value": "560px"
+      },
+      {
+        "name": "hero-short",
+        "value": "700px"
+      },
+      {
+        "name": "nav-menu",
+        "value": "860px"
+      },
+      {
+        "name": "speak-split",
+        "value": "960px"
+      }
+    ],
+    "other": {
+      "heroPhotoFilter": "contrast(1.25) saturate(1.1) brightness(0.68)",
+      "heroHeight": "min(75svh, 740px); min(68svh, 580px) under 700px",
+      "headerHeight": "92px",
+      "container": "1160px",
+      "focusRing": "3px solid #8ab4f8, 3px offset"
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Solid Google Blue pill for the main action on a page or step.",
+      "html": "<button class=\"ds-btn-primary\">Send my proposal <svg viewBox=\"0 0 20 20\" fill=\"currentColor\" width=\"16\" height=\"16\" aria-hidden=\"true\"><path fill-rule=\"evenodd\" d=\"M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z\" clip-rule=\"evenodd\"/></svg></button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 0.5em; min-height: 48px; padding: 0.75em 1.75em; border: none; border-radius: 100px; background: var(--blue, #4285F4); color: #fff; font-family: var(--sans, 'Google Sans', system-ui, sans-serif); font-size: 1rem; font-weight: 700; line-height: 1; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,0.35); transition: transform 0.15s ease, box-shadow 0.15s ease; } .ds-btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(0,0,0,0.4); } .ds-btn-primary:active { transform: translateY(0); } .ds-btn-primary:focus-visible { outline: 3px solid var(--blue-text, #8ab4f8); outline-offset: 3px; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Outlined pill for the secondary action, such as Back.",
+      "html": "<button class=\"ds-btn-ghost\">Back</button>",
+      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; gap: 0.5em; min-height: 48px; padding: 0.75em 1.75em; border: 1.5px solid rgba(255,255,255,0.2); border-radius: 100px; background: transparent; color: var(--fg, #f0f0f0); font-family: var(--sans, 'Google Sans', system-ui, sans-serif); font-size: 1rem; font-weight: 700; line-height: 1; cursor: pointer; transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease; } .ds-btn-ghost:hover { transform: translateY(-1px); border-color: var(--fg, #f0f0f0); background: rgba(255,255,255,0.04); } .ds-btn-ghost:focus-visible { outline: 3px solid var(--blue-text, #8ab4f8); outline-offset: 3px; }"
+    },
+    {
+      "name": "Dark Button",
+      "kind": "button",
+      "refersTo": "button-dark",
+      "description": "Off White pill with dark text for the DevFest calls to action.",
+      "html": "<a href=\"#\" class=\"ds-btn-dark\">About DevFest Sydney</a>",
+      "css": ".ds-btn-dark { display: inline-flex; align-items: center; padding: 0.78em 1.8em; border-radius: 100px; background: var(--fg, #f0f0f0); color: var(--on-accent, #1e1e1e); font-family: var(--sans, 'Google Sans', system-ui, sans-serif); font-size: 1rem; font-weight: 700; line-height: 1; text-decoration: none; transition: transform 0.15s ease, background 0.15s ease; } .ds-btn-dark:hover { transform: translateY(-1px); background: #fff; } .ds-btn-dark:focus-visible { outline: 3px solid var(--blue-text, #8ab4f8); outline-offset: 3px; border-radius: 100px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "field-input",
+      "description": "Label, hint, input and the error line under it.",
+      "html": "<div class=\"ds-field\"><label class=\"ds-field-label\" for=\"ds-title\">Title <span class=\"ds-req\" aria-hidden=\"true\">*</span></label><input id=\"ds-title\" class=\"ds-field-input\" placeholder=\"e.g. Building RAG apps with Vertex AI\" /><p class=\"ds-field-error\">Add a title for your talk.</p></div>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 0.4rem; max-width: 26rem; } .ds-field-label { font-family: var(--sans, 'Google Sans', system-ui, sans-serif); font-size: 0.825rem; font-weight: 700; color: var(--fg, #f0f0f0); } .ds-req { color: var(--red-text, #f28b82); } .ds-field-input { font-family: var(--sans, 'Google Sans', system-ui, sans-serif); font-size: 1rem; color: var(--text, #d6d6d4); background: var(--surface, #272727); border: 1px solid rgba(255,255,255,0.22); border-radius: 10px; padding: 0.7rem 0.875rem; outline: none; caret-color: var(--blue-text, #8ab4f8); transition: border-color 0.15s ease, box-shadow 0.15s ease; } .ds-field-input::placeholder { color: var(--muted, #9aa0a6); } .ds-field-input:hover:not(:focus) { border-color: rgba(255,255,255,0.36); } .ds-field-input:focus { border-color: var(--blue, #4285F4); box-shadow: 0 0 0 3px rgba(66,133,244,0.12); } .ds-field-error { font-family: var(--sans, 'Google Sans', system-ui, sans-serif); font-size: 0.85rem; line-height: 1.5; color: var(--red-text, #f28b82); }"
+    },
+    {
+      "name": "Radio Card",
+      "kind": "custom",
+      "refersTo": "radio-card",
+      "description": "A whole option as a card, for choices with a short explanation.",
+      "html": "<div class=\"ds-radio-group\"><label class=\"ds-radio-card\"><input type=\"radio\" name=\"ds-format\" checked /><span class=\"ds-radio-inner\"><span class=\"ds-radio-name\">Standard talk</span><span class=\"ds-radio-sub\">20 to 30 minutes, with time for questions</span></span></label><label class=\"ds-radio-card\"><input type=\"radio\" name=\"ds-format\" /><span class=\"ds-radio-inner\"><span class=\"ds-radio-name\">Workshop</span><span class=\"ds-radio-sub\">60 to 90 minutes, hands-on</span></span></label></div>",
+      "css": ".ds-radio-group { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; } .ds-radio-card { display: flex; align-items: flex-start; gap: 0.75rem; background: var(--surface, #272727); border: 1.5px solid rgba(255,255,255,0.22); border-radius: 12px; padding: 1.125rem 1.25rem; cursor: pointer; font-family: var(--sans, 'Google Sans', system-ui, sans-serif); transition: border-color 0.15s ease, box-shadow 0.15s ease; } .ds-radio-card:hover { border-color: rgba(66,133,244,0.4); } .ds-radio-card input { appearance: none; -webkit-appearance: none; width: 18px; height: 18px; margin: 0.2rem 0 0; flex-shrink: 0; border: 1.5px solid rgba(255,255,255,0.36); border-radius: 50%; cursor: pointer; } .ds-radio-card input:checked { border-color: var(--blue, #4285F4); background: var(--blue, #4285F4); box-shadow: inset 0 0 0 3px var(--surface, #272727); } .ds-radio-card:has(input:checked) { border-color: var(--blue, #4285F4); box-shadow: 0 0 0 3px rgba(66,133,244,0.12); } .ds-radio-card:has(input:focus-visible) { outline: 3px solid var(--blue-text, #8ab4f8); outline-offset: 3px; } .ds-radio-inner { display: flex; flex-direction: column; gap: 0.25rem; } .ds-radio-name { font-size: 1rem; font-weight: 700; color: var(--fg, #f0f0f0); } .ds-radio-sub { font-size: 0.85rem; line-height: 1.45; color: var(--muted, #9aa0a6); }"
+    },
+    {
+      "name": "Month Chip",
+      "kind": "chip",
+      "refersTo": "month-chip",
+      "description": "Pill checkbox for picking several values, such as months.",
+      "html": "<div class=\"ds-chips\"><label class=\"ds-chip\"><input type=\"checkbox\" checked /><span>Any month</span></label><label class=\"ds-chip\"><input type=\"checkbox\" /><span>Feb 2027</span></label><label class=\"ds-chip\"><input type=\"checkbox\" /><span>Mar 2027</span></label></div>",
+      "css": ".ds-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; } .ds-chip { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; background: var(--surface, #272727); border: 1.5px solid rgba(255,255,255,0.22); border-radius: 999px; font-family: var(--sans, 'Google Sans', system-ui, sans-serif); font-size: 0.9375rem; font-weight: 700; color: var(--text-soft, #b4b4b0); cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease; } .ds-chip:hover { border-color: rgba(66,133,244,0.4); } .ds-chip input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; } .ds-chip:has(input:checked) { border-color: var(--blue, #4285F4); background: rgba(66,133,244,0.15); color: var(--fg, #f0f0f0); } .ds-chip:has(input:focus-visible) { outline: 3px solid var(--blue-text, #8ab4f8); outline-offset: 3px; }"
+    },
+    {
+      "name": "Step Indicator",
+      "kind": "nav",
+      "refersTo": "step-indicator",
+      "description": "Three tabs with a top rule: upcoming, done and current.",
+      "html": "<ol class=\"ds-steps\"><li><button class=\"ds-step is-done\"><span class=\"ds-step-num\">1</span><span>Your talk</span></button></li><li><button class=\"ds-step\" aria-current=\"step\"><span class=\"ds-step-num\">2</span><span>About you</span></button></li><li><button class=\"ds-step\"><span class=\"ds-step-num\">3</span><span>Anything else</span></button></li></ol>",
+      "css": ".ds-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; list-style: none; margin: 0; padding: 0; } .ds-step { display: flex; align-items: baseline; gap: 0.45rem; width: 100%; min-height: 44px; padding: 0.8rem 0 0; background: none; border: none; border-top: 3px solid rgba(255,255,255,0.15); font-family: var(--sans, 'Google Sans', system-ui, sans-serif); font-size: 0.9rem; font-weight: 500; text-align: left; color: var(--muted, #9aa0a6); cursor: pointer; transition: color 0.2s ease, border-color 0.3s ease; } .ds-step:hover { color: var(--text, #d6d6d4); } .ds-step.is-done { border-top-color: rgba(138,180,248,0.55); color: var(--text-soft, #b4b4b0); } .ds-step[aria-current='step'] { border-top-color: var(--blue, #4285F4); color: var(--fg, #f0f0f0); font-weight: 700; } .ds-step:focus-visible { outline: 2px solid var(--blue-text, #8ab4f8); outline-offset: 4px; } .ds-step-num { font-family: var(--mono, 'Google Sans Code', monospace); font-size: 0.8rem; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Header Navigation",
+      "kind": "nav",
+      "refersTo": "header",
+      "description": "Fixed 92px bar: logo left, links and the join button right.",
+      "html": "<header class=\"ds-header\"><span class=\"ds-logo\">GDG Sydney</span><nav class=\"ds-nav\"><a href=\"#\" class=\"ds-nav-link\">Events</a><a href=\"#\" class=\"ds-nav-link\" aria-current=\"page\">Speak</a><a href=\"#\" class=\"ds-nav-link\">DevFest</a><a href=\"#\" class=\"ds-nav-join\">Join the community</a></nav></header>",
+      "css": ".ds-header { display: flex; align-items: center; justify-content: space-between; height: 92px; padding: 0 2rem; background: var(--bg, #1e1e1e); border-bottom: 1px solid rgba(255,255,255,0.1); font-family: var(--sans, 'Google Sans', system-ui, sans-serif); } .ds-logo { font-weight: 700; color: var(--fg, #f0f0f0); } .ds-nav { display: flex; align-items: center; gap: 2.25rem; } .ds-nav-link { font-size: 1rem; font-weight: 500; color: var(--text, #d6d6d4); text-decoration: none; transition: color 0.15s ease; } .ds-nav-link:hover, .ds-nav-link[aria-current='page'] { color: var(--fg, #f0f0f0); } .ds-nav-link:focus-visible, .ds-nav-join:focus-visible { outline: 3px solid var(--blue-text, #8ab4f8); outline-offset: 3px; border-radius: 4px; } .ds-nav-join { padding: 0.75em 1.5em; border-radius: 100px; background: var(--blue, #4285F4); color: #fff; font-size: 0.95rem; font-weight: 700; line-height: 1; text-decoration: none; box-shadow: 0 1px 2px rgba(0,0,0,0.35); transition: transform 0.15s ease, box-shadow 0.15s ease; } .ds-nav-join:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(0,0,0,0.4); }"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Surface card with a hairline outline that rises on hover.",
+      "html": "<article class=\"ds-card\"><h3 class=\"ds-card-title\">Proposal received</h3><p class=\"ds-card-body\">A confirmation email is on its way, and we will reply within a week.</p></article>",
+      "css": ".ds-card { max-width: 22rem; padding: 1.75rem; background: var(--surface, #272727); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; font-family: var(--sans, 'Google Sans', system-ui, sans-serif); transition: transform 0.18s ease; } .ds-card:hover { transform: translateY(-3px); } .ds-card-title { margin: 0 0 0.6rem; font-size: 1.2rem; font-weight: 700; letter-spacing: -0.02em; color: var(--fg, #f0f0f0); } .ds-card-body { margin: 0; font-size: 0.95rem; line-height: 1.7; color: var(--text-soft, #b4b4b0); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Room You'd Speak To",
+    "overview": "The site is a dark room lit by its own photographs. A Black 02 page carries real GDG Sydney event photos, darkened by one shared filter so white type reads over them, and the type is Google Sans set big and tight for headings, plain and regular for everything else. Google's four core colours appear as small, purposeful marks (a step underline, a selected chip, a track swatch, a solid button) rather than as fills across the page. Coloured text always uses the lighter 300 tints, never the core colours.\n\nPages open on a photograph. Most pages use a full-width hero at a shared height with a scrim and a heading in the lower-left; `/speak` holds the photo still in the left half while the form scrolls in the right. The header is see-through over that photo and fills in with the page colour once the visitor scrolls. Density is calm: one column of content at reading width, generous section padding with space, not rules, between sections, and no decoration that is not a photo, a brand colour or the logo.\n\nMotion is quiet and short (0.15s to 0.25s for state, about 0.5s for content arriving) with one signature moment: on `/speak`, changing step crossfades the stage to the next room's photo while the photo comes into focus. Every animation drops to an instant change under reduced motion.",
+    "keyCharacteristics": [
+      "Dark only: Black 02 page, #272727 surfaces, Off White headings.",
+      "Real event photography as the dominant material, under one shared filter.",
+      "Google Sans 700 for headings and actions, 400 for body, 500 for navigation; Google Sans Code only for times, counts and step numbers. No italics.",
+      "Core colours as marks and fills; 300 tints for coloured text.",
+      "Pill buttons and chips; softly rounded fields and cards.",
+      "A single 3px Light Blue focus ring across every link and control."
+    ],
+    "rules": [
+      {
+        "name": "The Tint-For-Text Rule",
+        "body": "Core blue, green, yellow and red are fills, borders and marks. Any coloured text, link or ring uses its 300 tint (blue-text, green-text, yellow-text, red-text), because the core colours fail AA as small text on the dark page.",
+        "section": "colors"
+      },
+      {
+        "name": "The Dark-Label Rule",
+        "body": "A track or category is a small square swatch in its core colour beside an Off White label, never a coloured label on its own.",
+        "section": "colors"
+      },
+      {
+        "name": "The Code-Is-Data Rule",
+        "body": "Google Sans Code sets times, numbers and counts only. Names, headings, labels and sentences are Google Sans.",
+        "section": "typography"
+      },
+      {
+        "name": "The Three Weights Rule",
+        "body": "Only 400, 500 and 700 exist. Headings and actions are 700, navigation is 500, everything else is 400.",
+        "section": "typography"
+      },
+      {
+        "name": "The Spacing-Not-Rules Rule",
+        "body": "Nothing on the site is separated by a divider line: sections, list rows (events, get-involved links, Code of Conduct principles), the footer and the stage talks on `/speak` are set apart by space alone, and an aside takes a 4% white fill. Three rules are kept because each does a job: the fixed header's bottom hairline (the page scrolls under a header of the same colour), the DevFest FAQ's disclosure rows (they mark where each tap target starts), and the 3px step-progress bars on `/speak`.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Neutral Lift Rule",
+        "body": "Shadows are black and neutral, never a coloured glow. The only blue halo is the 12% selection ring on a focused or chosen control.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** open a page on a real GDG Sydney photograph under the shared hero filter (contrast(1.25) saturate(1.1) brightness(0.68)) and a bottom-weighted Ink scrim, and mark it as the hero so the header goes see-through over it.",
+      "**Do** use the 300 tints (#8ab4f8, #81c995, #fdd663, #f28b82) for any coloured text, link or ring, and the core colours for fills, borders and marks.",
+      "**Do** keep every interactive target at least 44px tall, and show focus with the site-wide 3px Light Blue outline at a 3px offset.",
+      "**Do** put errors under their field in Light Red, set `aria-invalid` and move focus to the first one.",
+      "**Do** separate blocks with space, not divider rules; the header edge, the FAQ rows and the step-progress bars are the only rules on the site.",
+      "**Do** keep content within 38rem to 62ch and step spacing on 0.4rem, 1.5rem, 2rem and 2.75rem.",
+      "**Do** keep state transitions at 0.15s to 0.25s and drop every animation to an instant change under reduced motion."
+    ],
+    "donts": [
+      "**Don't** set coloured text in the core blue, red or yellow on the dark page; they fail AA as small text.",
+      "**Don't** use a light theme or a light page section; the site is dark only.",
+      "**Don't** use italics or weights other than 400, 500 and 700.",
+      "**Don't** set names, headings or sentences in Google Sans Code.",
+      "**Don't** add coloured glows or decorative shadows; lift is neutral black.",
+      "**Don't** alter, recolour or place the logo on a background the brand guide does not allow; without the dark-background logo it sits on an Off White chip.",
+      "**Don't** use stock or invented imagery, quotes or figures; show real rooms, real talks and what Bevy reports."
+    ]
+  }
+}
