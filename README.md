@@ -107,7 +107,7 @@ An agent can propose a talk for the person it's working with, in two ways:
 - **In a browser,** the Speak page registers a `submit_talk_proposal` tool through [WebMCP](https://github.com/webmachinelearning/webmcp) (`navigator.modelContext`). The tool fills in the visible form and sends it through the same code as the button, so the person sees what went. In browsers without WebMCP it does nothing, and agents fill in the form like a person would.
 - **Without a browser,** agents post JSON straight to the endpoint, following `/speak.md`, built by `src/pages/speak.md.ts` from `src/lib/proposalInstructions.ts`. `/llms.txt` summarises it and links there.
 
-The endpoint limits proposals to 3 per email address a day and 20 site-wide an hour, and labels ones sent from outside a browser "Sent by an agent" in the admin. Those limits live in devfest-sydney (`src/lib/meetupProposalLimits.ts`). If they change, update the numbers in `src/lib/proposalInstructions.ts` to match.
+The endpoint limits proposals to 3 per email address a day and 20 site-wide an hour, and labels ones sent from outside a browser, or by the WebMCP tool (which adds `via: "webmcp"`), "Sent by an agent" in the admin. Those limits live in devfest-sydney (`src/lib/meetupProposalLimits.ts`). If they change, update the numbers in `src/lib/proposalInstructions.ts` to match.
 
 ## Design and brand
 
