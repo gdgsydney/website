@@ -320,12 +320,9 @@ const organizationJsonLd = {
     justify-content: space-between;
     gap: 1.5rem;
     padding-block: 1.4rem;
-    border-top: 1px solid var(--border);
     text-decoration: none;
     color: var(--fg);
   }
-
-  .involved-list li:last-child .involved-link { border-bottom: 1px solid var(--border); }
 
   .involved-link-text {
     display: flex;
@@ -388,7 +385,6 @@ const organizationJsonLd = {
     align-items: center;
     justify-content: space-between;
     padding-block: 1.1rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
     text-decoration: none;
     color: white;
     font-size: clamp(2rem, 5vw, 3.75rem);
@@ -396,8 +392,6 @@ const organizationJsonLd = {
     letter-spacing: -0.03em;
     transition: color 0.2s ease;
   }
-
-  .big-link:last-child { border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
 
   .big-link svg {
     flex-shrink: 0;
@@ -499,8 +493,6 @@ const organizationJsonLd = {
     min-height: 4.25rem;
     max-width: 560px;
     margin-top: 2.5rem;
-    padding-top: 1.25rem;
-    border-top: 1px solid var(--border);
     animation: fadeUp 0.65s ease both;
     animation-delay: 0.5s;
   }
@@ -807,15 +799,10 @@ const organizationJsonLd = {
   }
 
   /* ─── Past Events ──────────────────────────────────────────────────── */
-  .section-past {
-    border-top: 1px solid var(--border);
-  }
-
   /* ─── Stats ─────────────────────────────────────────────────────────── */
   .section-stats {
     background: var(--ink);
     padding-block: clamp(3.5rem, 6vw, 5.5rem);
-    border-top: 1px solid rgba(255,255,255,0.06);
   }
 
   .stats-grid {
@@ -834,17 +821,6 @@ const organizationJsonLd = {
     gap: 0.6rem;
     padding-inline: 1.5rem;
     position: relative;
-  }
-
-  .stat + .stat::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 1px;
-    height: 64px;
-    background: rgba(255, 255, 255, 0.12);
   }
 
   .stat-num {
@@ -869,13 +845,6 @@ const organizationJsonLd = {
       grid-template-columns: 1fr;
       gap: 2.5rem;
     }
-    .stat + .stat::before {
-      left: 50%;
-      top: 0;
-      transform: translateX(-50%);
-      width: 48px;
-      height: 1px;
-    }
   }
 
   .past-list {
@@ -890,17 +859,12 @@ const organizationJsonLd = {
     align-items: center;
     gap: 1.5rem;
     padding-block: 1.25rem;
-    border-top: 1px solid var(--border);
     text-decoration: none;
     color: inherit;
     transition: background 0.15s ease;
     border-radius: 8px;
     padding-inline: 0.5rem;
     margin-inline: -0.5rem;
-  }
-
-  .past-item:last-child {
-    border-bottom: 1px solid var(--border);
   }
 
   .past-item:hover {
@@ -1128,10 +1092,6 @@ const organizationJsonLd = {
   }
 
   /* ─── Team ─────────────────────────────────────────────────────────── */
-  .section-team {
-    border-top: 1px solid var(--border);
-  }
-
   .team-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));

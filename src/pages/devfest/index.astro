@@ -460,13 +460,12 @@ const carousel = [
   .split-note a:hover { text-decoration-color: var(--fg); }
 
   /* ─── Get involved: rows, not cards ─────────────────────────────────── */
-  .involved-list { list-style: none; border-top: 2px solid var(--fg); }
+  .involved-list { list-style: none; display: grid; gap: 1rem; }
 
   .involved-row {
     display: grid;
     gap: 0.5rem 2rem;
-    padding-block: 1.75rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    padding-block: 1.25rem;
   }
 
   @media (min-width: 640px) {
