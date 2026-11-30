@@ -440,8 +440,13 @@ const AGENT_PROMPT = agentPrompt((path) => new URL(path, Astro.site ?? 'https://
     const buttonContent = btn.innerHTML;
 
     // ── Months they could present in ─────────────────────────────────────
-    // The next twelve months from next month, in Sydney (this month's meetup is already
-    // planned). "Any month" and the months exclude each other: ticking one clears the other.
+    // The current call's months, February to June 2027 (no January meetup), from next month on
+    // in Sydney, since this month's meetup is already planned. Mirrors devfest-sydney's
+    // MEETUP_CALL_FIRST_MONTH / MEETUP_CALL_LAST_MONTH (src/lib/meetupMonths.ts): change both.
+    // Once they have all passed, the question is hidden. "Any month" and the months exclude
+    // each other: ticking one clears the other.
+    const CALL_FIRST_MONTH = '2027-02';
+    const CALL_LAST_MONTH = '2027-06';
     const monthGroup = document.getElementById('month-group') as HTMLDivElement;
     const anyMonthBox = form.querySelector<HTMLInputElement>('input[name="anyMonth"]')!;
     const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -449,10 +454,11 @@ const AGENT_PROMPT = agentPrompt((path) => new URL(path, Astro.site ?? 'https://
       .format(new Date())
       .slice(0, 7);
     const [thisYear, thisMonth] = sydneyMonth.split('-').map(Number);
-    const offeredMonths = Array.from({ length: 12 }, (_, index) => {
+    const offeredMonths = Array.from({ length: 24 }, (_, index) => {
       const monthIndex = thisYear * 12 + (thisMonth - 1) + index + 1;
       return { value: `${Math.floor(monthIndex / 12)}-${String((monthIndex % 12) + 1).padStart(2, '0')}`, year: Math.floor(monthIndex / 12), name: MONTH_NAMES[monthIndex % 12] };
-    });
+    }).filter((month) => month.value >= CALL_FIRST_MONTH && month.value <= CALL_LAST_MONTH);
+    if (!offeredMonths.length) monthGroup.closest('fieldset')!.hidden = true;
     for (const month of offeredMonths) {
       const chip = document.createElement('label');
       chip.className = 'month-chip';
@@ -884,13 +890,15 @@ const AGENT_PROMPT = agentPrompt((path) => new URL(path, Astro.site ?? 'https://
               bio: { type: 'string', description: 'A few sentences about the speaker and their background.', maxLength: 2000 },
               speakingExperience: { type: 'string', description: 'Optional. Past talks; first-time speakers are welcome.', maxLength: 1000 },
               notes: { type: 'string', description: 'Optional. Timing constraints, AV needs, a co-presenter.', maxLength: 1000 },
+              ...(offeredMonths.length ? {
               availableMonths: {
                 type: 'array',
                 items: { type: 'string', enum: offeredMonths.map((month) => month.value) },
                 description:
                   'Optional. Months (YYYY-MM) the speaker could present in. Meetups are planned for the first Wednesday evening of each month; dates are not set yet.',
               },
-              availableAnyMonth: { type: 'boolean', description: 'Optional. True if any month works; leave availableMonths out then.' },
+              availableAnyMonth: { type: 'boolean', description: 'Optional. True if any of those months works; leave availableMonths out then.' },
+              } : {}),
             },
             required: ['name', 'email', 'talkTitle', 'format', 'abstract', 'audience', 'bio'],
           },
