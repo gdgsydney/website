@@ -211,7 +211,7 @@ A centred container of 1160px with a fluid gutter (clamp(1.25rem, 5vw, 3rem)) ho
 
 The header is fixed at 92px. Page heroes share one height, min(75svh, 740px), dropping to min(68svh, 580px) under 700px; the homepage hero is the one deliberate exception and runs taller on large screens. Anchors and focus scroll clear of the header through `scroll-padding-top`.
 
-`/speak` splits at 960px into two equal columns: a sticky full-height photo stage (min 640px) whose caption starts on the container's left edge, and a scrolling form panel capped at 38rem. Below 960px the stage becomes a short band at the top that scrolls away, and a step change scrolls the page back to the step indicator. The form steps by 2rem; fields inside a step by 1.5rem; a label, hint, control and error stack by 0.4rem. Paired fields sit side by side from 560px; radio cards sit two across from 420px.
+`/speak` splits at 960px into two equal columns: a sticky full-height photo stage (min 640px) whose caption starts on the container's left edge, and a scrolling form panel capped at 38rem. Below 960px the stage becomes a short band at the top that scrolls away, and on any width a step change brings the new step's heading back just under the sticky step indicator. The form steps by 2rem; fields inside a step by 1.5rem; a label, hint, control and error stack by 0.4rem. Paired fields sit side by side from 560px; radio cards sit two across from 420px.
 
 The navigation collapses to a full-screen menu below 861px (a 44px toggle, links at 1.75rem, the join button anchored to the bottom).
 
@@ -269,7 +269,7 @@ Confident pills that lift slightly under the pointer.
 - **Phone menu:** below 861px, a full-screen Black 02 panel under the header that fades and slides in over 0.22s, its items staggering in by 40ms, links at 700 and 1.75rem separated by space, the join button pinned to the bottom. Escape closes it and returns focus to the toggle.
 
 ### Step indicator (`/speak`)
-Three equal tabs, each a 3px top rule over a mono step number and its name. Upcoming steps: 15% white rule, Muted label. Done: Light Blue rule at 55%, Soft Grey label. Current: Google Blue rule, Off White label at 700.
+Three equal tabs, each a 3px top rule over a mono step number and its name. Upcoming steps: 15% white rule, Muted label. Done: Light Blue rule at 55%, Soft Grey label. Current: Google Blue rule, Off White label at 700. It sticks under the header while a step scrolls, on a Black 02 fill that fades out over its last 1rem, and the page keeps focused fields clear of it with scroll padding.
 
 ### Sticky button bar (`/speak`)
 While the form is stepped, Back and Next ride the bottom of the window: no rule on top, only a fill that fades in from transparent to the page colour over its first 1.25rem so the step slides under it, safe-area padding underneath, Back on the left and the way forward pushed right, with the draft status on its own line beneath.
