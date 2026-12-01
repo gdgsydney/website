@@ -382,7 +382,6 @@ const gaMeasurementId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID;
     flex-direction: column;
     padding: 1rem clamp(1.25rem, 5vw, 3rem) calc(1.5rem + env(safe-area-inset-bottom));
     background: var(--bg);
-    border-top: 1px solid var(--border);
     overflow-y: auto;
     overscroll-behavior: contain;
   }
@@ -425,9 +424,7 @@ const gaMeasurementId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID;
     letter-spacing: -0.025em;
     color: var(--text);
     text-decoration: none;
-    border-top: 1px solid var(--border);
   }
-  .mobile-nav-link:first-child { border-top: none; }
 
   .mobile-nav-join {
     justify-content: center;
@@ -524,7 +521,6 @@ const gaMeasurementId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID;
 
   /* ─── Sections ──────────────────────────────────────────────────────── */
   .section { padding-block: clamp(4rem, 7vw, 6rem); }
-  .section + .section { border-top: 1px solid var(--border); }
 
   .section-title {
     font-size: clamp(1.75rem, 3.5vw, 2.5rem);

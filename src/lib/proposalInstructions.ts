@@ -49,14 +49,16 @@ Content-Type: application/json
   "audience": "Developers curious about AI, no ML experience needed.",
   "bio": "A few sentences about the speaker.",
   "speakingExperience": "",
-  "notes": ""
+  "notes": "",
+  "availableMonths": ["2027-03", "2027-04"]
 }
 \`\`\`
 
 ## Fields
 
 - Required: \`name\`, \`email\`, \`talkTitle\`, \`format\`, \`abstract\`, \`audience\`, \`bio\`
-- Optional: \`profileUrl\` (a LinkedIn or website URL), \`speakingExperience\`, \`notes\` (preferred dates, AV needs, a co-presenter)
+- Optional: \`profileUrl\` (a LinkedIn or website URL), \`speakingExperience\`, \`notes\` (timing constraints, AV needs, a co-presenter), \`availableMonths\`, \`availableAnyMonth\`
+- \`availableMonths\`: the months the speaker could present in, as \`YYYY-MM\` strings, from February to June 2027 (there's no January meetup). Meetups are planned for the first Wednesday evening of each month; dates aren't set yet, so list every month that could work. Or send \`"availableAnyMonth": true\` if any of them does. Leave both out if they haven't said.
 - Length limits, in characters: \`name\` 120, \`email\` 254, \`profileUrl\` 300, \`talkTitle\` 200, \`abstract\` 2000, \`audience\` 1000, \`bio\` 2000, \`speakingExperience\` 1000, \`notes\` 1000. \`profileUrl\` can leave out \`https://\`.
 - \`format\`: \`standard\` (a 20 to 30 minute talk) or \`workshop\` (a 60 to 90 minute hands-on session)
 - \`abstract\`, \`audience\`, \`bio\`, \`speakingExperience\` and \`notes\` take light formatting: ${formattingRulePhrases((syntax) => `\`${syntax}\``).join(', ')}. 2 to 4 sentences is ideal for the abstract.
