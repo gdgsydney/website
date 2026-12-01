@@ -22,7 +22,7 @@
         "type": 301
       },
       {
-        "source": "/credits",
+        "source": "/1-dec",
         "destination": "https://g.dev/credits/promo-8850d53400fc95a8",
         "type": 302
       }
