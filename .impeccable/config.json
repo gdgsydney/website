@@ -11,6 +11,18 @@
         ],
         "createdAt": "2026-11-18T04:06:04.153Z",
         "reason": "User asked to keep the original Find us online section; the only match is Instagram's brand gradient on the Instagram link's hover (Assessment B judged it a false positive)"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "google sans fallback",
+        "createdAt": "2026-12-08T01:56:21.597Z",
+        "reason": "Claude: a metric-matched local Arial fallback for Google Sans to stop font-swap reflow, not a new typeface"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "google sans fallback android",
+        "createdAt": "2026-12-08T01:57:33.957Z",
+        "reason": "Claude: Roboto metric shim for Google Sans on Android, not a new typeface"
       }
     ]
   }
