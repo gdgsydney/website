@@ -1,0 +1,24 @@
+---
+// Google Analytics 4 (property "gdg-sydney"). Only loads when the measurement ID is set,
+// so local builds without it send nothing. Pass sendPageView={false} to send the
+// page_view yourself (the redirect pages do, so they can wait for it).
+interface Props {
+  sendPageView?: boolean;
+}
+
+const { sendPageView = true } = Astro.props;
+const gaMeasurementId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID;
+---
+
+{gaMeasurementId && (
+  <>
+    <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${gaMeasurementId}`}></script>
+    <script is:inline define:vars={{ gaMeasurementId, sendPageView }}>
+      window.dataLayer = window.dataLayer || [];
+      // On window, not a local function: define:vars wraps this script in its own scope.
+      window.gtag = function () { dataLayer.push(arguments); };
+      gtag('js', new Date());
+      gtag('config', gaMeasurementId, sendPageView ? {} : { send_page_view: false });
+    </script>
+  </>
+)}
