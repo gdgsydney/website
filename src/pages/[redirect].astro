@@ -1,0 +1,61 @@
+---
+// Short-link pages: record a page_view in Google Analytics, then go to the destination.
+// The list lives in src/lib/redirects.ts. Being a dynamic route keeps these out of the
+// sitemap, which only lists static pages and the routes it names.
+import Analytics from '../components/Analytics.astro';
+import { redirects } from '../lib/redirects';
+
+export function getStaticPaths() {
+  return Object.entries(redirects).map(([redirect, destination]) => ({
+    params: { redirect },
+    props: { destination },
+  }));
+}
+
+const { destination } = Astro.props;
+const hasAnalytics = Boolean(import.meta.env.PUBLIC_GA_MEASUREMENT_ID);
+---
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Redirecting… | GDG Sydney</title>
+  <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+  <noscript><meta http-equiv="refresh" content={`0;url=${destination}`} /></noscript>
+  <Analytics sendPageView={false} />
+  <script is:inline define:vars={{ destination, hasAnalytics }}>
+    // Leave once GA has the page_view, or after a second if it never answers (blocked,
+    // offline). replace() keeps this page out of the back button's history.
+    let gone = false;
+    const go = () => {
+      if (gone) return;
+      gone = true;
+      location.replace(destination);
+    };
+    if (hasAnalytics) {
+      window.gtag('event', 'page_view', { event_callback: go, event_timeout: 1000 });
+      setTimeout(go, 1200);
+    } else {
+      go();
+    }
+  </script>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #1e1e1e;
+      color: #d6d6d4;
+      font: 1rem/1.5 'Google Sans', system-ui, sans-serif;
+    }
+    a { color: #f0f0f0; }
+  </style>
+</head>
+<body>
+  <p>Taking you there… <a href={destination}>Continue</a></p>
+</body>
+</html>

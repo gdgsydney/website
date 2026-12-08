@@ -20,16 +20,6 @@
         "source": "/code-of-conduct",
         "destination": "/conduct",
         "type": 301
-      },
-      {
-        "source": "/1-dec",
-        "destination": "https://g.dev/credits/promo-8850d53400fc95a8",
-        "type": 302
-      },
-      {
-        "source": "/credits",
-        "destination": "https://g.dev/credits/gdg-sydney-devfest-carbon-antigravity",
-        "type": 302
       }
     ]
   }
