@@ -2,19 +2,26 @@
 // Short-link pages: record a page_view in Google Analytics, then go to the destination.
 // The list lives in src/lib/redirects.ts. Being a dynamic route keeps these out of the
 // sitemap, which only lists static pages and the routes it names.
+//
+// Standalone on purpose (no SiteLayout): it is on screen for a moment, so it loads only
+// the logo and one font file. The logo sits where the site header puts it, and the heading
+// sits low on the left like the page heroes, so the hop reads as leaving the site.
 import Analytics from '../components/Analytics.astro';
-import { redirects } from '../lib/redirects';
+import { redirects, type Redirect } from '../lib/redirects';
 import { hasDarkLogo, logoSrc, logoWidth, logoHeight } from '../lib/logo';
 
 export function getStaticPaths() {
-  return Object.entries(redirects).map(([redirect, destination]) => ({
+  return Object.entries(redirects).map(([redirect, link]) => ({
     params: { redirect },
-    props: { destination },
+    props: link,
   }));
 }
 
-const { destination } = Astro.props;
+const { url: destination, label } = Astro.props as Redirect;
+const domain = new URL(destination).hostname.replace(/^www\./, '');
 const hasAnalytics = Boolean(import.meta.env.PUBLIC_GA_MEASUREMENT_ID);
+// The rule's four segments, in the order the GDG logo reads.
+const segments = ['blue', 'red', 'yellow', 'green'];
 ---
 
 <!doctype html>
@@ -23,13 +30,16 @@ const hasAnalytics = Boolean(import.meta.env.PUBLIC_GA_MEASUREMENT_ID);
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex" />
-  <title>Redirecting… | GDG Sydney</title>
+  <meta name="theme-color" content="#1e1e1e" />
+  <title>{label} | GDG Sydney</title>
   <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+  <link rel="preload" href="/fonts/google-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
   <noscript><meta http-equiv="refresh" content={`0;url=${destination}`} /></noscript>
   <Analytics sendPageView={false} />
   <script is:inline define:vars={{ destination, hasAnalytics }}>
-    // Leave once GA has the page_view, or after a second if it never answers (blocked,
-    // offline). replace() keeps this page out of the back button's history.
+    // Leave once GA has the page_view, or after 1.2s if it never answers (blocked,
+    // offline). Nothing waits on the animation. replace() keeps this page out of the
+    // back button's history.
     let gone = false;
     const go = () => {
       if (gone) return;
@@ -44,70 +54,208 @@ const hasAnalytics = Boolean(import.meta.env.PUBLIC_GA_MEASUREMENT_ID);
     }
   </script>
   <style>
+    @font-face {
+      font-family: 'Google Sans';
+      src: url('/fonts/google-sans-latin.woff2') format('woff2');
+      font-weight: 400 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    /* Local fonts sized to Google Sans, one face per weight, so a cold-cache visit (a
+       phone that scanned a QR code) paints the heading and sentence at Google Sans's width
+       and line box, and the swap moves nothing. Arial covers Apple and Windows; Roboto
+       covers Android, which ships no Arial. Measured in Chrome on "Google Cloud credits"
+       (700) and "Taking you to g.dev" (400). Chrome on macOS resolves local() by family
+       name only, so the bold faces fail there and the regular face is bolded
+       synthetically: the heading is about 13% narrower until Google Sans lands, but the
+       line box is the same, so nothing below it moves. */
+    @font-face {
+      font-family: 'Google Sans Fallback';
+      src: local('Arial Bold'), local('Arial-BoldMT');
+      font-weight: 700;
+      size-adjust: 100.5%;
+      ascent-override: 96.5%;
+      descent-override: 28.8%;
+      line-gap-override: 0%;
+    }
+    @font-face {
+      font-family: 'Google Sans Fallback';
+      src: local('Arial'), local('ArialMT');
+      font-weight: 400;
+      size-adjust: 99.9%;
+      ascent-override: 97.1%;
+      descent-override: 29%;
+      line-gap-override: 0%;
+    }
+    @font-face {
+      font-family: 'Google Sans Fallback Android';
+      src: local('Roboto Bold'), local('Roboto-Bold');
+      font-weight: 700;
+      size-adjust: 108.3%;
+      ascent-override: 89.6%;
+      descent-override: 26.8%;
+      line-gap-override: 0%;
+    }
+    @font-face {
+      font-family: 'Google Sans Fallback Android';
+      src: local('Roboto'), local('Roboto-Regular');
+      font-weight: 400;
+      size-adjust: 100.5%;
+      ascent-override: 96.5%;
+      descent-override: 28.9%;
+      line-gap-override: 0%;
+    }
+
+    :root {
+      --page: #1e1e1e;
+      --fg: #f0f0f0;
+      --text-soft: #b4b4b0;
+      --blue-text: #8ab4f8;
+      --gutter: clamp(1.25rem, 5vw, 3rem);
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      color-scheme: dark;
+    }
+
+    ::selection { background: rgba(66, 133, 244, 0.45); color: var(--fg); }
+
+    html, body { height: 100%; }
+
     body {
       margin: 0;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      background: #1e1e1e;
-      color: #b4b4b0;
-      font: 0.875rem/1.5 system-ui, sans-serif;
+      /* The heroes' bottom-weighted Ink scrim, without the photo: the caption sits on
+         the dark end. */
+      background: linear-gradient(to bottom, var(--page) 35%, #141414) fixed;
+      color: var(--text-soft);
+      font-family: 'Google Sans', 'Google Sans Fallback', 'Google Sans Fallback Android', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
     }
-    main {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2.5rem;
-      padding: 1.5rem;
-    }
-    /* The logo stays still: the brand guide rules out altering it. Only the ring moves. */
-    .logo {
-      width: min(320px, 75vw);
-      height: auto;
-    }
-    .logo-chip {
-      background: #f0f0f0;
-      border-radius: 10px;
-      padding: 6px 14px;
-    }
-    .spinner {
-      width: 40px;
-      height: 40px;
+
+    .doorway {
       box-sizing: border-box;
-      border-radius: 50%;
-      border: 4px solid;
-      border-color: #4285F4 #EA4335 #f9ab00 #34A853;
-      animation: spin 0.9s linear infinite;
+      display: grid;
+      grid-template-rows: 92px 1fr;
+      max-width: 1160px;
+      min-height: 100svh;
+      margin-inline: auto;
+      padding-inline: var(--gutter);
     }
-    @keyframes spin {
-      to { transform: rotate(360deg); }
+
+    /* Same size and place as the site header's logo. */
+    .logo { display: flex; align-items: center; }
+    .logo img { display: block; height: 33px; width: auto; }
+    .logo-chip { background: var(--fg); border-radius: 10px; padding: 4px 10px; }
+
+    .leaving {
+      align-self: end;
+      padding-bottom: clamp(3rem, 12svh, 7rem);
     }
-    @media (prefers-reduced-motion: reduce) {
-      .spinner { animation-duration: 3s; }
-    }
-    /* Only shown if the hop stalls; the page normally leaves within 1.2s. */
-    .fallback {
+
+    h1 {
       margin: 0;
-      opacity: 0;
-      animation: appear 0.3s ease-out 2s forwards;
+      max-width: 10em;
+      color: var(--fg);
+      font-size: clamp(3rem, 8vw, 5.5rem);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      text-wrap: balance;
     }
+
+    .to {
+      margin: 1rem 0 0;
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+    .to strong { color: var(--fg); font-weight: 500; }
+
+    /* The hop, drawn as the /speak step bars: four 3px segments that fill left to right. */
+    .rule {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      max-width: 26rem;
+      margin-top: 2rem;
+    }
+    .rule span {
+      height: 3px;
+      background: rgba(255, 255, 255, 0.15);
+      overflow: hidden;
+    }
+    .rule span::after {
+      content: '';
+      display: block;
+      height: 100%;
+      background: var(--fill);
+      transform-origin: left;
+      animation: fill 0.5s var(--ease-out-expo) both;
+      animation-delay: calc(var(--i) * 0.18s);
+    }
+    .rule .blue { --fill: #4285F4; --i: 0; }
+    .rule .red { --fill: #EA4335; --i: 1; }
+    .rule .yellow { --fill: #f9ab00; --i: 2; }
+    .rule .green { --fill: #34A853; --i: 3; }
+
+    @keyframes fill {
+      from { transform: scaleX(0); }
+    }
+
+    /* Only if the hop stalls: the page normally leaves within 1.2s. */
+    .continue {
+      display: inline-flex;
+      align-items: center;
+      min-height: 48px;
+      margin-top: 2rem;
+      padding: 0 1.75em;
+      box-sizing: border-box;
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      border-radius: 100px;
+      color: var(--fg);
+      font-size: 1rem;
+      font-weight: 700;
+      text-decoration: none;
+      animation: appear 0.25s ease-out 2s both;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .continue:hover {
+      border-color: var(--fg);
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .continue:focus-visible { outline: 3px solid var(--blue-text); outline-offset: 3px; }
+
     @keyframes appear {
-      to { opacity: 1; }
+      from { opacity: 0; visibility: hidden; }
     }
-    .fallback a { color: #d6d6d4; }
+
+    @media (max-width: 860px) {
+      .logo img { height: 26px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .rule span::after { animation: none; }
+      .continue { animation-duration: 0.01s; transition: none; }
+    }
   </style>
 </head>
 <body>
-  <main>
-    <img
-      class:list={['logo', { 'logo-chip': !hasDarkLogo }]}
-      src={logoSrc}
-      alt="Google Developer Group Sydney"
-      width={logoWidth}
-      height={logoHeight}
-    />
-    <div class="spinner" role="status" aria-label="Redirecting"></div>
-    <p class="fallback">Not moving? <a href={destination}>Continue</a></p>
+  <main class="doorway">
+    <a class="logo" href="/" aria-label="GDG Sydney home">
+      <img
+        class:list={{ 'logo-chip': !hasDarkLogo }}
+        src={logoSrc}
+        alt="Google Developer Group Sydney"
+        width={logoWidth}
+        height={logoHeight}
+      />
+    </a>
+    <section class="leaving" aria-labelledby="leaving-title">
+      <h1 id="leaving-title">{label}</h1>
+      <p class="to" role="status">Taking you to <strong>{domain}</strong></p>
+      <div class="rule" aria-hidden="true">
+        {segments.map((colour) => <span class={colour}></span>)}
+      </div>
+      <a class="continue" href={destination}>Continue to {domain}</a>
+    </section>
   </main>
 </body>
 </html>
