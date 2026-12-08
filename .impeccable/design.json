@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-30T22:43:55+00:00",
+  "generatedAt": "2026-12-08T02:02:53+00:00",
   "title": "Design System: GDG Sydney",
   "extensions": {
     "colorMeta": {
@@ -436,9 +436,9 @@
       "name": "Step Indicator",
       "kind": "nav",
       "refersTo": "step-indicator",
-      "description": "Three tabs with a top rule: upcoming, done and current.",
+      "description": "Three tabs with a top rule: upcoming, done and current. Sticks under the header while a step scrolls, on a page fill that fades out over its last 1rem.",
       "html": "<ol class=\"ds-steps\"><li><button class=\"ds-step is-done\"><span class=\"ds-step-num\">1</span><span>Your talk</span></button></li><li><button class=\"ds-step\" aria-current=\"step\"><span class=\"ds-step-num\">2</span><span>About you</span></button></li><li><button class=\"ds-step\"><span class=\"ds-step-num\">3</span><span>Anything else</span></button></li></ol>",
-      "css": ".ds-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; list-style: none; margin: 0; padding: 0; } .ds-step { display: flex; align-items: baseline; gap: 0.45rem; width: 100%; min-height: 44px; padding: 0.8rem 0 0; background: none; border: none; border-top: 3px solid rgba(255,255,255,0.15); font-family: var(--sans, 'Google Sans', system-ui, sans-serif); font-size: 0.9rem; font-weight: 500; text-align: left; color: var(--muted, #9aa0a6); cursor: pointer; transition: color 0.2s ease, border-color 0.3s ease; } .ds-step:hover { color: var(--text, #d6d6d4); } .ds-step.is-done { border-top-color: rgba(138,180,248,0.55); color: var(--text-soft, #b4b4b0); } .ds-step[aria-current='step'] { border-top-color: var(--blue, #4285F4); color: var(--fg, #f0f0f0); font-weight: 700; } .ds-step:focus-visible { outline: 2px solid var(--blue-text, #8ab4f8); outline-offset: 4px; } .ds-step-num { font-family: var(--mono, 'Google Sans Code', monospace); font-size: 0.8rem; font-variant-numeric: tabular-nums; }"
+      "css": ".ds-steps { position: sticky; top: 0; z-index: 6; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; list-style: none; margin: 0; padding: 0.75rem 0.75rem 1rem; background: linear-gradient(180deg, var(--bg, #1e1e1e) calc(100% - 1rem), rgba(30, 30, 30, 0)); } .ds-step { display: flex; align-items: baseline; gap: 0.45rem; width: 100%; min-height: 44px; padding: 0.8rem 0 0; background: none; border: none; border-top: 3px solid rgba(255,255,255,0.15); font-family: var(--sans, 'Google Sans', system-ui, sans-serif); font-size: 0.9rem; font-weight: 500; text-align: left; color: var(--muted, #9aa0a6); cursor: pointer; transition: color 0.2s ease, border-color 0.3s ease; } .ds-step:hover { color: var(--text, #d6d6d4); } .ds-step.is-done { border-top-color: rgba(138,180,248,0.55); color: var(--text-soft, #b4b4b0); } .ds-step[aria-current='step'] { border-top-color: var(--blue, #4285F4); color: var(--fg, #f0f0f0); font-weight: 700; } .ds-step:focus-visible { outline: 2px solid var(--blue-text, #8ab4f8); outline-offset: 4px; } .ds-step-num { font-family: var(--mono, 'Google Sans Code', monospace); font-size: 0.8rem; font-variant-numeric: tabular-nums; }"
     },
     {
       "name": "Header Navigation",
