@@ -4,7 +4,6 @@ import {
   formatEventTime,
   loadUpcomingEvents,
   rsvpUrl,
-  venueLabel,
 } from '../lib/upcomingEvents';
 import { FEATURED_NIGHT, featuredApplyUrl, isBuilderNight } from '../lib/builderNights';
 
@@ -13,20 +12,21 @@ import { FEATURED_NIGHT, featuredApplyUrl, isBuilderNight } from '../lib/builder
 // and ticket link. Otherwise it's the featured night from src/lib/builderNights.ts, which
 // is in the server render, so the card and its Apply link work without JavaScript. Once
 // that night is over and Bevy has nothing, it points at the community page instead.
+// The venue is never shown: it goes to approved attendees only, so people without a seat
+// don't turn up.
 
 const COMMUNITY_URL = 'https://gdg.community.dev/gdg-sydney/';
 
 interface Night {
   title: string;
   startsAt: string;
-  venue: string | null;
   applyUrl: string;
 }
 
 function featuredNight(): Night | null {
   const applyUrl = featuredApplyUrl();
   if (!applyUrl) return null;
-  return { title: FEATURED_NIGHT.name, startsAt: FEATURED_NIGHT.startsAt, venue: FEATURED_NIGHT.venue, applyUrl };
+  return { title: FEATURED_NIGHT.name, startsAt: FEATURED_NIGHT.startsAt, applyUrl };
 }
 
 function Arrow() {
@@ -61,7 +61,7 @@ export default function NextBuilderNight({ actionOnly = false }: { actionOnly?: 
       if (cancelled || !result.ok) return;
       const event = result.events.find(isBuilderNight);
       if (event) {
-        setNight({ title: event.title, startsAt: event.start_date, venue: venueLabel(event), applyUrl: rsvpUrl(event) });
+        setNight({ title: event.title, startsAt: event.start_date, applyUrl: rsvpUrl(event) });
       }
     });
     return () => {
@@ -86,7 +86,6 @@ export default function NextBuilderNight({ actionOnly = false }: { actionOnly?: 
           <time dateTime={night.startsAt}>
             {formatEventDate(night.startsAt)}, {formatEventTime(night.startsAt)}
           </time>
-          {night.venue && <span className="night-card-venue">{night.venue}</span>}
         </p>
       ) : (
         <p className="night-card-when night-card-when--quiet">

@@ -1,6 +1,7 @@
 import type { BevyEvent } from './upcomingEvents';
 
-// Builder Nights: hands-on evenings at Google Sydney, a 2027 series. The source of truth is
+// Builder Nights: hands-on evenings, a 2027 series. The venue goes to approved attendees
+// only, so the site never names it. The source of truth is
 // the organisers' "Builder Night Questionnaire" Google Doc (the questionnaire tab and the
 // event bio tab). Its notes for organisers are not for applicants and stay off the site.
 
@@ -18,7 +19,6 @@ export const FEATURED_NIGHT = {
   applyUrl: 'https://luma.com/yk8z2sv2',
   startsAt: '2027-01-21T06:30:00.000Z', // Thu 21 Jan 2027, 5:30 pm Sydney time
   endsAt: '2027-01-21T09:30:00.000Z', // 8:30 pm
-  venue: 'Google Sydney, Pyrmont',
   summary:
     'The first night of the series: an open build night with Antigravity, Google’s agent-first AI development platform. Describe your goal and its agents plan, write, test and iterate on the code across your project, so you spend less time on boilerplate and more on the idea.',
   prize: {
