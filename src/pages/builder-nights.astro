@@ -1,0 +1,477 @@
+---
+import { Image } from 'astro:assets';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import NextBuilderNight from '../components/NextBuilderNight';
+import { BASICS, FEATURED_NIGHT, KEY_QUESTIONS } from '../lib/builderNights';
+// A DevFest Sydney workshop room: people building on their laptops, no one person in focus.
+// The same photo as the Code of Conduct masthead.
+import heroPhoto from '../assets/coc/hero.jpg';
+
+// One night, in the order you live it. Each step is a section, and the strip under the hero
+// links to them and marks the one you're reading.
+const STEPS = [
+  { id: 'apply', name: 'Apply' },
+  { id: 'get-picked', name: 'Get picked' },
+  { id: 'arrive', name: 'Arrive' },
+  { id: 'build', name: 'Build' },
+  { id: 'leave', name: 'Leave with more' },
+];
+const num = (index: number) => String(index + 1).padStart(2, '0');
+---
+
+<SiteLayout
+  title="Builder Nights | GDG Sydney"
+  description="Hands-on evenings in Sydney: bring a project and build it with Googlers and Google Developer Experts on hand. Seats are limited and picked from applications."
+  ogDescription="Bring a project and build it, with Googlers and GDEs in the room to help. Apply for a seat."
+  ogImage="/hero-crowd.jpg"
+  ogImageAlt="A GDG Sydney event"
+  current="builders"
+>
+
+  <!-- ══════════════════════════════ HERO ══════════════════════════════ -->
+  <section class="bn-hero" aria-labelledby="bn-heading" data-hero>
+    <Image
+      src={heroPhoto}
+      alt=""
+      widths={[800, 1400, 2000]}
+      sizes="100vw"
+      class="bn-hero-photo"
+      loading="eager"
+      fetchpriority="high"
+    />
+    <div class="bn-hero-scrim" aria-hidden="true"></div>
+    <div class="container bn-hero-inner">
+      <div class="bn-hero-copy">
+        <h1 class="bn-heading" id="bn-heading">An evening<br />to build.</h1>
+        <p class="bn-lede">
+          Builder Nights are relaxed, hands-on evenings in Sydney. Bring your laptop and
+          the project you keep meaning to get to, and build it with Googlers and Google
+          Developer Experts in the room to help.
+        </p>
+      </div>
+      <NextBuilderNight client:load />
+    </div>
+  </section>
+
+  <!-- ═════════════════════════ THE EVENING ═════════════════════════ -->
+  <nav class="bn-steps" aria-label="The night, step by step">
+    <ol class="container bn-steps-list" role="list">
+      {STEPS.map((step, index) => (
+        <li>
+          <a href={`#${step.id}`} class="bn-step" data-step={step.id}>
+            <span class="bn-step-num">{num(index)}</span>
+            <span class="bn-step-name">{step.name}</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </nav>
+
+  <div class="bn-body">
+
+    <section class="bn-section" id="apply" aria-labelledby="apply-heading" data-step-section>
+      <div class="container bn-section-grid">
+        <header class="bn-section-head">
+          <h2 class="bn-section-title" id="apply-heading">Apply</h2>
+        </header>
+        <div class="bn-section-body">
+          <p class="bn-lead">
+            Tell us what you'll build. Specific answers get priority, so these are the
+            questions worth thinking about before you apply.
+          </p>
+          <ul class="bn-points" role="list">
+            {KEY_QUESTIONS.map((item) => (
+              <li>
+                <h3 class="bn-point-title">
+                  {item.question}
+                  {item.optional && <span class="bn-optional"> (optional)</span>}
+                </h3>
+                <p>{item.advice}</p>
+              </li>
+            ))}
+          </ul>
+          <p class="bn-aside">{BASICS}</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="bn-section" id="get-picked" aria-labelledby="picked-heading" data-step-section>
+      <div class="container bn-section-grid">
+        <header class="bn-section-head">
+          <h2 class="bn-section-title" id="picked-heading">Get picked</h2>
+        </header>
+        <div class="bn-section-body">
+          <p class="bn-lead">
+            Seats are limited, and it isn't first come, first served. Organisers pick from the applications using your answers.
+          </p>
+          <ul class="bn-points" role="list">
+            <li>
+              <h3 class="bn-point-title">Tailored applications first</h3>
+              <p>A specific project and a clear goal for the night count most. "Learn some AI" is hard to pick; "get my Flutter app's Firebase sign-in working" is easy.</p>
+            </li>
+            <li>
+              <h3 class="bn-point-title">New people first</h3>
+              <p>People who haven't been to a Builder Night get priority. Repeat attendees wait, so new people get seats.</p>
+            </li>
+            <li>
+              <h3 class="bn-point-title">Apply for each night</h3>
+              <p>Every night has its own application, and nothing carries over. If you aren't picked for one, apply again for the next.</p>
+            </li>
+            <li>
+              <h3 class="bn-point-title">Can't come after all?</h3>
+              <p>Tell the organisers, so they can give your seat to someone else.</p>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="bn-section" id="arrive" aria-labelledby="arrive-heading" data-step-section>
+      <div class="container bn-section-grid">
+        <header class="bn-section-head">
+          <h2 class="bn-section-title" id="arrive-heading">Arrive</h2>
+        </header>
+        <div class="bn-section-body">
+          <p class="bn-lead">
+            Once you're approved, we'll send you where to go. The venue is shared with
+            approved attendees only. There's plenty of food and drinks to keep you going
+            while you code.
+          </p>
+          <ul class="bn-points" role="list">
+            <li>
+              <h3 class="bn-point-title">Bring your laptop</h3>
+              <p>And the project you applied with. Tell us about any dietary or accessibility needs when you apply.</p>
+            </li>
+            <li>
+              <h3 class="bn-point-title">Stay for the night</h3>
+              <p>Seats are few, so plan to stay for the whole session, with nothing else on at the same time.</p>
+            </li>
+          </ul>
+          <p class="bn-aside">
+            Like every GDG Sydney event, Builder Nights follow our <a href="/conduct">Code of Conduct</a>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="bn-section" id="build" aria-labelledby="build-heading" data-step-section>
+      <div class="container bn-section-grid">
+        <header class="bn-section-head">
+          <h2 class="bn-section-title" id="build-heading">Build</h2>
+        </header>
+        <div class="bn-section-body">
+          <p class="bn-lead">
+            The night is yours. There are no talks to sit through: work on whatever you came to
+            build, alongside fellow builders.
+          </p>
+          <ul class="bn-points" role="list">
+            <li>
+              <h3 class="bn-point-title">Help in the room</h3>
+              <p>Googlers and Google Developer Experts roam the room to help you get unstuck, bounce ideas around and work through problems with you.</p>
+            </li>
+            <li>
+              <h3 class="bn-point-title">Mentors matched to you</h3>
+              <p>Tell us where you'd like help when you apply. We use it to match mentors to people.</p>
+            </li>
+            <li>
+              <h3 class="bn-point-title">Meet people at your own pace</h3>
+              <p>No structured networking. Chat, learn and connect when you look up from the screen.</p>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="bn-section" id="leave" aria-labelledby="leave-heading" data-step-section>
+      <div class="container bn-section-grid">
+        <header class="bn-section-head">
+          <h2 class="bn-section-title" id="leave-heading">Leave with more</h2>
+        </header>
+        <div class="bn-section-body">
+          <p class="bn-lead">
+            Go home with the thing you said you'd like to leave with when you applied: a first
+            version running, a bug fixed, a feature finished, or a new tool learned.
+          </p>
+          <p class="bn-aside">And some Google swag, while it lasts.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════════════════════════ THE FIRST NIGHT ═════════════════════════ -->
+    <section class="bn-featured" aria-labelledby="featured-heading">
+      <div class="container bn-featured-grid">
+        <div>
+          <h2 class="bn-featured-title" id="featured-heading">{FEATURED_NIGHT.name}</h2>
+          <p class="bn-lead">{FEATURED_NIGHT.summary}</p>
+        </div>
+        <aside class="bn-prize" aria-labelledby="prize-heading">
+          <h3 class="bn-prize-title" id="prize-heading">{FEATURED_NIGHT.prize.name}</h3>
+          <p class="bn-prize-for">For {FEATURED_NIGHT.prize.for}. To be in the running:</p>
+          <ol class="bn-prize-rules" role="list">
+            {FEATURED_NIGHT.prize.rules.map((rule, index) => (
+              <li><span class="bn-prize-num" aria-hidden="true">{index + 1}</span>{rule}</li>
+            ))}
+          </ol>
+          <p class="bn-prize-note">{FEATURED_NIGHT.prize.optional}</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ═════════════════════════════ CLOSE ═════════════════════════════ -->
+    <section class="bn-close" aria-labelledby="close-heading">
+      <div class="container">
+        <h2 class="bn-close-title" id="close-heading">Got a project in mind?</h2>
+        <p class="bn-lead">Even a rough one. Apply for a seat at the next Builder Night.</p>
+        <NextBuilderNight client:load actionOnly />
+      </div>
+    </section>
+  </div>
+</SiteLayout>
+
+<script>
+  // Marks the step you're reading in the strip, and the ones before it as done: the last step section whose top has passed
+  // a line 40% down the window. An IntersectionObserver on that line says when any section
+  // crosses it, and only then are the sections measured, so nothing runs on every scroll.
+  // Past the last step (the featured night and the close) it stays marked; above the
+  // first, none is.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.bn-step')];
+  const sections = [...document.querySelectorAll<HTMLElement>('[data-step-section]')];
+  const LINE = 0.4;
+
+  const mark = () => {
+    const line = window.innerHeight * LINE;
+    const current = sections.filter((section) => section.getBoundingClientRect().top <= line).at(-1)?.id;
+    const index = links.findIndex((link) => link.dataset.step === current);
+    links.forEach((link, i) => {
+      if (i === index) link.setAttribute('aria-current', 'step');
+      else link.removeAttribute('aria-current');
+      link.classList.toggle('is-done', index >= 0 && i < index);
+    });
+  };
+
+  if ('IntersectionObserver' in window && sections.length) {
+    const observer = new IntersectionObserver(mark, {
+      rootMargin: `-${LINE * 100}% 0px -${100 - LINE * 100}% 0px`,
+    });
+    sections.forEach((section) => observer.observe(section));
+  }
+</script>
+
+<style is:global>
+  /* ─── Hero ───────────────────────────────────────────────────────── */
+  .bn-hero {
+    position: relative;
+    overflow: hidden;
+    background: var(--ink);
+    min-height: var(--hero-h);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding-top: calc(var(--header-h) + 3rem);
+    padding-bottom: 3.5rem;
+  }
+  .bn-hero-photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 60%;
+    filter: var(--hero-photo-filter);
+  }
+  .bn-hero-scrim {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(180deg, rgba(20, 20, 20, 0.7) 0, rgba(20, 20, 20, 0) 180px),
+      linear-gradient(90deg, rgba(20, 20, 20, 0.85) 0%, rgba(20, 20, 20, 0.4) 55%, rgba(20, 20, 20, 0.55) 100%),
+      linear-gradient(0deg, rgba(20, 20, 20, 0.9) 0%, rgba(20, 20, 20, 0) 55%);
+  }
+  .bn-hero-inner {
+    position: relative;
+    width: 100%;
+    display: grid;
+    gap: 2.5rem;
+    align-items: end;
+  }
+  @media (min-width: 960px) {
+    .bn-hero-inner { grid-template-columns: minmax(0, 1fr) 24rem; gap: 4rem; }
+  }
+  .bn-heading {
+    font-size: clamp(3rem, 8vw, 5.5rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: var(--fg);
+  }
+  .bn-lede {
+    margin-top: 1.5rem;
+    max-width: 40ch;
+    font-size: clamp(1rem, 1.4vw, 1.15rem);
+    line-height: 1.6;
+    color: var(--text);
+  }
+
+  /* The next-night card (NextBuilderNight.tsx): a near-opaque page-colour panel over the
+     photo, so its text reads, at the same height in every state. */
+  .night-card {
+    background: rgba(30, 30, 30, 0.88);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    padding: 1.75rem;
+  }
+  .night-card-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--fg);
+  }
+  .night-card-when {
+    margin-top: 0.6rem;
+    min-height: 3rem;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--text);
+  }
+  .night-card-when time { font-family: var(--mono); font-size: 0.875rem; font-variant-numeric: tabular-nums; display: block; }
+  .night-card-when--quiet { color: var(--text-soft); }
+  .night-card-action { margin-top: 1.25rem; width: 100%; justify-content: center; }
+  .night-card-note { margin-top: 0.85rem; font-size: 0.85rem; color: var(--muted); text-align: center; }
+
+  /* ─── The step strip ─────────────────────────────────────────────── */
+  /* Sticks under the header, like /speak's step indicator: a 3px rule over each step,
+     blue on the one you're reading. A page-colour fill fades out over its last 1rem. */
+  .bn-steps {
+    position: sticky;
+    top: var(--header-h);
+    z-index: 20;
+    background: linear-gradient(180deg, var(--bg) calc(100% - 1rem), rgba(30, 30, 30, 0));
+    padding-bottom: 1rem;
+  }
+  .bn-steps-list {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+  .bn-step {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    min-height: 44px;
+    padding-top: 0.85rem;
+    border-top: 3px solid rgba(255, 255, 255, 0.15);
+    text-decoration: none;
+    color: var(--muted);
+    transition: border-color 0.2s ease-out, color 0.2s ease-out;
+  }
+  .bn-step:hover { color: var(--fg); border-top-color: rgba(66, 133, 244, 0.5); }
+  .bn-step.is-done { border-top-color: rgba(138, 180, 248, 0.55); color: var(--text-soft); }
+  .bn-step[aria-current='step'] { border-top-color: var(--blue); color: var(--fg); }
+  .bn-step-num { font-family: var(--mono); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+  .bn-step-name { font-size: 0.9rem; font-weight: 500; line-height: 1.25; }
+  .bn-step[aria-current='step'] .bn-step-name { font-weight: 700; }
+  /* Phones: five narrow steps, so the names drop a size and may wrap to two lines. */
+  @media (max-width: 640px) {
+    .bn-steps-list { gap: 0.4rem; }
+    .bn-step { padding-top: 0.6rem; gap: 0.15rem; }
+    .bn-step-num { font-size: 0.72rem; }
+    .bn-step-name { font-size: 0.8rem; }
+  }
+
+  /* ─── Step sections ──────────────────────────────────────────────── */
+  .bn-section { padding-block: clamp(3.5rem, 6vw, 5rem); scroll-margin-top: calc(var(--header-h) + 4rem); }
+  .bn-section:first-of-type { padding-top: clamp(2.5rem, 4vw, 3.5rem); }
+  .bn-section-grid { display: grid; gap: 1.5rem; }
+  @media (min-width: 960px) {
+    .bn-section-grid { grid-template-columns: 18rem minmax(0, 1fr); gap: 4rem; }
+    .bn-section-head { position: sticky; top: calc(var(--header-h) + 6rem); align-self: start; }
+  }
+  .bn-section-title {
+    font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    color: var(--fg);
+  }
+  .bn-section-body { max-width: 40rem; }
+  .bn-lead { font-size: clamp(1.05rem, 1.5vw, 1.2rem); line-height: 1.6; color: var(--text); max-width: 58ch; }
+
+  .bn-points { list-style: none; margin-top: 2.25rem; display: grid; gap: 2rem; }
+  .bn-point-title { font-size: 1.25rem; font-weight: 700; line-height: 1.3; letter-spacing: -0.02em; color: var(--fg); }
+  .bn-points p { margin-top: 0.4rem; font-size: 0.975rem; line-height: 1.6; color: var(--text-soft); max-width: 56ch; }
+
+  .bn-aside {
+    margin-top: 2rem;
+    padding: 1rem 1.25rem;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.04);
+    font-size: 0.9rem;
+    color: var(--text-soft);
+  }
+  .bn-aside a, .bn-section-body a { color: var(--blue-text); text-underline-offset: 0.2em; }
+
+  .bn-optional { color: var(--muted); font-weight: 400; }
+
+  /* ─── The featured night ─────────────────────────────────────────── */
+  .bn-featured { background: var(--ink); padding-block: clamp(4rem, 7vw, 6rem); margin-top: clamp(1rem, 3vw, 2rem); }
+  .bn-featured-grid { display: grid; gap: 2.5rem; align-items: start; }
+  @media (min-width: 960px) {
+    .bn-featured-grid { grid-template-columns: minmax(0, 1fr) 24rem; gap: 4rem; }
+  }
+  .bn-featured-title {
+    font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    color: var(--fg);
+    margin-bottom: 1.25rem;
+  }
+  .bn-prize {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    padding: 1.75rem;
+  }
+  .bn-prize-title { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.02em; color: var(--fg); }
+  .bn-prize-for { margin-top: 0.4rem; font-size: 0.9rem; color: var(--text-soft); }
+  .bn-prize-rules { list-style: none; margin-top: 1.25rem; display: grid; gap: 0.85rem; }
+  /* Each number sits centred on its rule's first line: the circle is exactly one line tall. */
+  .bn-prize-rules li {
+    display: grid;
+    grid-template-columns: 1.5rem 1fr;
+    gap: 0.75rem;
+    align-items: start;
+    font-size: 1rem;
+    line-height: 1.5rem;
+    color: var(--text);
+  }
+  .bn-prize-num {
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    display: grid;
+    place-items: center;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--fg);
+  }
+  .bn-prize-note { margin-top: 1.25rem; font-size: 0.875rem; color: var(--muted); }
+
+  /* ─── Close ──────────────────────────────────────────────────────── */
+  .bn-close { padding-block: clamp(4rem, 8vw, 7rem); }
+  .bn-close-title {
+    font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    color: var(--fg);
+    margin-bottom: 1.25rem;
+  }
+  .night-close-action { margin-top: 2rem; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; }
+  .night-close-action .night-card-note { margin-top: 0; text-align: left; }
+</style>
