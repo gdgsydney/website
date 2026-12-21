@@ -1,7 +1,6 @@
 import type { APIRoute } from 'astro';
 import { EVENT, speakers, sessionForSpeaker, TRACKS } from '../lib/devfest2026';
 import { DEVFEST_FAQ } from '../lib/devfestFaq';
-import { SEATS } from '../lib/builderNights';
 import { STARTER_GUIDES, STARTER_GUIDE_GROUPS, starterGuideTimeLabel } from '../data/starterGuides';
 
 // Built into dist/llms.txt (https://llmstxt.org): a plain-text map of the site for AI agents
@@ -67,7 +66,7 @@ The homepage lists events by loading them from Bevy, the community platform, in 
 ## Pages
 
 - [Home](${url('/')}): what GDG Sydney is, upcoming and past meetups, the team and partners
-- [Builder Nights](${url('/builder-nights')}): hands-on evenings at Google Sydney to build your own project with Googlers and GDEs on hand; ${SEATS} seats a night, picked from applications (not first come, first served), with priority for specific, tailored applications (a clear project and goal for the night) and for people new to Builder Nights. The page lists the application's questions. Dates and the Apply link come from the upcoming events JSON above (a title containing "Builders Night").
+- [Builder Nights](${url('/builder-nights')}): hands-on evenings at Google Sydney to build your own project with Googlers and GDEs on hand; limited seats, picked from applications (not first come, first served), with priority for specific, tailored applications (a clear project and goal for the night) and for people new to Builder Nights. The page lists the application's questions. Dates and the Apply link come from the upcoming events JSON above (a title containing "Builders Night").
 - [Speak at a meetup](${url('/speak')}): how to propose a talk (20 to 30 minutes) or workshop (60 to 90 minutes); first-time speakers welcome, replies within a week. Agents can submit a proposal for someone by following [the instructions for agents](${url('/speak.md')}).
 - [Starter Guides](${url('/guides')}): ${STARTER_GUIDES.length} short, self-paced official guides for Gemini, Firebase, Flutter, Google Cloud and more
 - [DevFest Sydney](${url('/devfest')}): the annual conference, with an FAQ

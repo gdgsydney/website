@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import NextBuilderNight from '../components/NextBuilderNight';
-import { AGREEMENT, APPLICATION, FEATURED_NIGHT, SEATS } from '../lib/builderNights';
+import { AGREEMENT, APPLICATION, FEATURED_NIGHT } from '../lib/builderNights';
 // A DevFest Sydney workshop room: people building on their laptops, no one person in focus.
 // The same photo as the Code of Conduct masthead.
 import heroPhoto from '../assets/coc/hero.jpg';
@@ -21,8 +21,8 @@ const num = (index: number) => String(index + 1).padStart(2, '0');
 
 <SiteLayout
   title="Builder Nights | GDG Sydney"
-  description={`Hands-on evenings at Google Sydney: bring a project and build it with Googlers and Google Developer Experts on hand. ${SEATS} seats a night, picked from applications, with new people first.`}
-  ogDescription="Bring a project to Google Sydney and build it, with Googlers and GDEs in the room to help. Apply for one of 40 seats."
+  description="Hands-on evenings at Google Sydney: bring a project and build it with Googlers and Google Developer Experts on hand. Seats are limited and picked from applications."
+  ogDescription="Bring a project to Google Sydney and build it, with Googlers and GDEs in the room to help. Apply for a seat."
   ogImage="/hero-crowd.jpg"
   ogImageAlt="A GDG Sydney event at Google Sydney"
   current="builders"
@@ -120,8 +120,7 @@ const num = (index: number) => String(index + 1).padStart(2, '0');
         </header>
         <div class="bn-section-body">
           <p class="bn-lead">
-            Each night has <span class="bn-num">{SEATS}</span> seats, and it isn't first come,
-            first served. Organisers pick from the applications using your answers.
+            Seats are limited, and it isn't first come, first served. Organisers pick from the applications using your answers.
           </p>
           <ul class="bn-points" role="list">
             <li>
@@ -358,7 +357,6 @@ const num = (index: number) => String(index + 1).padStart(2, '0');
   .night-card-skeleton { width: 70%; height: 0.95rem; margin-top: 0.3rem; }
   .night-card-action { margin-top: 1.25rem; width: 100%; justify-content: center; }
   .night-card-note { margin-top: 0.85rem; font-size: 0.85rem; color: var(--muted); text-align: center; }
-  .night-card-num { font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--text); }
 
   /* ─── The step strip ─────────────────────────────────────────────── */
   /* Sticks under the header, like /speak's step indicator: a 3px rule over each step,
@@ -418,7 +416,6 @@ const num = (index: number) => String(index + 1).padStart(2, '0');
   }
   .bn-section-body { max-width: 40rem; }
   .bn-lead { font-size: clamp(1.05rem, 1.5vw, 1.2rem); line-height: 1.6; color: var(--text); max-width: 58ch; }
-  .bn-num { font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--fg); }
 
   .bn-points { list-style: none; margin-top: 2rem; display: grid; gap: 1.5rem; }
   .bn-point-title { font-size: 1.0625rem; font-weight: 700; letter-spacing: -0.01em; color: var(--fg); }

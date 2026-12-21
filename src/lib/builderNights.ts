@@ -4,8 +4,6 @@ import type { BevyEvent } from './upcomingEvents';
 // the organisers' "Builder Night Questionnaire" Google Doc (the questionnaire tab and the
 // event bio tab). Its notes for organisers are not for applicants and stay off the site.
 
-export const SEATS = 40;
-
 // A Bevy event is a Builder Night when its title says so ("Vibe Coding Builders Night").
 export function isBuilderNight(event: BevyEvent) {
   return /builders?\s*night/i.test(event.title);

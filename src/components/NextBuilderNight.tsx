@@ -7,7 +7,7 @@ import {
   venueLabel,
   type BevyEvent,
 } from '../lib/upcomingEvents';
-import { FEATURED_NIGHT, SEATS, isBuilderNight } from '../lib/builderNights';
+import { FEATURED_NIGHT, isBuilderNight } from '../lib/builderNights';
 
 // The /builder-nights hero card: the next Builder Night from Bevy, with Apply going to its
 // ticket link (Luma). Until one is scheduled, or when Bevy can't be reached, it names the
@@ -28,7 +28,7 @@ function Arrow() {
 
 const seatsNote = (
   <p className="night-card-note">
-    <span className="night-card-num">{SEATS}</span> seats, new people first
+    Limited seats, picked from applications
   </p>
 );
 
