@@ -12,6 +12,9 @@ import { FEATURED_NIGHT, featuredApplyUrl, isBuilderNight } from '../lib/builder
 // and ticket link. Otherwise it's the featured night from src/lib/builderNights.ts, which
 // is in the server render, so the card and its Apply link work without JavaScript. Once
 // that night is over and Bevy has nothing, it points at the community page instead.
+// For the featured night, Apply opens Luma's registration pop-up on the page (Luma's
+// checkout script, loaded by the page, binds to data-luma-action). Without that script, or
+// for a night from Bevy, it's a plain link to the event.
 // The venue is never shown: it goes to approved attendees only, so people without a seat
 // don't turn up.
 
@@ -21,12 +24,18 @@ interface Night {
   title: string;
   startsAt: string;
   applyUrl: string;
+  lumaEventId?: string;
 }
 
 function featuredNight(): Night | null {
   const applyUrl = featuredApplyUrl();
   if (!applyUrl) return null;
-  return { title: FEATURED_NIGHT.name, startsAt: FEATURED_NIGHT.startsAt, applyUrl };
+  return {
+    title: FEATURED_NIGHT.name,
+    startsAt: FEATURED_NIGHT.startsAt,
+    applyUrl,
+    lumaEventId: FEATURED_NIGHT.lumaEventId,
+  };
 }
 
 function Arrow() {
@@ -41,7 +50,16 @@ const seatsNote = <p className="night-card-note">Limited seats, picked from appl
 
 function ActionLink({ night, className }: { night: Night | null; className: string }) {
   return (
-    <a href={night ? night.applyUrl : COMMUNITY_URL} target="_blank" rel="noopener noreferrer" className={className}>
+    // Keyed by link, so a switch to another night gets a fresh element: Luma's script binds
+    // its pop-up to the element it found on load, and a Bevy night must not inherit it.
+    <a
+      key={night?.applyUrl ?? COMMUNITY_URL}
+      href={night ? night.applyUrl : COMMUNITY_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={className}
+      {...(night?.lumaEventId ? { 'data-luma-action': 'checkout', 'data-luma-event-id': night.lumaEventId } : {})}
+    >
       {night ? 'Apply for a seat' : 'Join to hear when it opens'}
       {night && <span className="sr-only"> at {night.title}</span>}
       <Arrow />

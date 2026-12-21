@@ -2,10 +2,13 @@
 import { Image } from 'astro:assets';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import NextBuilderNight from '../components/NextBuilderNight';
-import { BASICS, FEATURED_NIGHT, KEY_QUESTIONS } from '../lib/builderNights';
+import { BASICS, FEATURED_NIGHT, KEY_QUESTIONS, featuredApplyUrl } from '../lib/builderNights';
+import { formatEventDate, formatEventTime } from '../lib/upcomingEvents';
 // A DevFest Sydney workshop room: people building on their laptops, no one person in focus.
 // The same photo as the Code of Conduct masthead.
 import heroPhoto from '../assets/coc/hero.jpg';
+// The featured night's poster, the same art as its Luma page.
+import posterImage from '../assets/builder-nights/vibe-coding-poster.png';
 
 // One night, in the order you live it. Each step is a section, and the strip under the hero
 // links to them and marks the one you're reading.
@@ -17,6 +20,11 @@ const STEPS = [
   { id: 'leave', name: 'Leave with more' },
 ];
 const num = (index: number) => String(index + 1).padStart(2, '0');
+
+// The featured night's section is for one night: builds made after it leave it out, and a
+// script below takes it down on older builds once the night is over.
+const showFeatured = featuredApplyUrl() !== null;
+const featuredWhen = `${formatEventDate(FEATURED_NIGHT.startsAt)}, ${formatEventTime(FEATURED_NIGHT.startsAt)} to ${formatEventTime(FEATURED_NIGHT.endsAt)}`;
 ---
 
 <SiteLayout
@@ -27,6 +35,11 @@ const num = (index: number) => String(index + 1).padStart(2, '0');
   ogImageAlt="A GDG Sydney event"
   current="builders"
 >
+  <!-- Luma's checkout script: Apply for the featured night opens its registration pop-up
+       here instead of leaving for luma.com. Its id is what the script looks for. -->
+  {showFeatured && (
+    <script slot="head" is:inline id="luma-checkout" src="https://embed.lu.ma/checkout-button.js" defer></script>
+  )}
 
   <!-- ══════════════════════════════ HERO ══════════════════════════════ -->
   <section class="bn-hero" aria-labelledby="bn-heading" data-hero>
@@ -198,24 +211,40 @@ const num = (index: number) => String(index + 1).padStart(2, '0');
     </section>
 
     <!-- ═════════════════════════ THE FIRST NIGHT ═════════════════════════ -->
-    <section class="bn-featured" aria-labelledby="featured-heading">
+    {showFeatured && (
+    <section class="bn-featured" aria-labelledby="featured-heading" data-ends-at={FEATURED_NIGHT.endsAt}>
       <div class="container bn-featured-grid">
-        <div>
+        <Image
+          src={posterImage}
+          alt="Builder Night poster: Thursday 21 January 2027. Bring an idea. Ship something real in one evening."
+          widths={[480, 720, 960]}
+          sizes="(min-width: 960px) 30rem, 100vw"
+          class="bn-poster"
+        />
+        <div class="bn-featured-copy">
           <h2 class="bn-featured-title" id="featured-heading">{FEATURED_NIGHT.name}</h2>
           <p class="bn-lead">{FEATURED_NIGHT.summary}</p>
+
+          <div class="bn-featured-event">
+            <p class="bn-featured-when"><time datetime={FEATURED_NIGHT.startsAt}>{featuredWhen}</time></p>
+            <p class="bn-featured-approval">Approval required. The address goes to approved attendees.</p>
+            <NextBuilderNight client:load actionOnly />
+          </div>
+
+          <aside class="bn-prize" aria-labelledby="prize-heading">
+            <h3 class="bn-prize-title" id="prize-heading">{FEATURED_NIGHT.prize.name}</h3>
+            <p class="bn-prize-for">For {FEATURED_NIGHT.prize.for}. To be in the running:</p>
+            <ol class="bn-prize-rules" role="list">
+              {FEATURED_NIGHT.prize.rules.map((rule, index) => (
+                <li><span class="bn-prize-num" aria-hidden="true">{index + 1}</span>{rule}</li>
+              ))}
+            </ol>
+            <p class="bn-prize-note">{FEATURED_NIGHT.prize.optional}</p>
+          </aside>
         </div>
-        <aside class="bn-prize" aria-labelledby="prize-heading">
-          <h3 class="bn-prize-title" id="prize-heading">{FEATURED_NIGHT.prize.name}</h3>
-          <p class="bn-prize-for">For {FEATURED_NIGHT.prize.for}. To be in the running:</p>
-          <ol class="bn-prize-rules" role="list">
-            {FEATURED_NIGHT.prize.rules.map((rule, index) => (
-              <li><span class="bn-prize-num" aria-hidden="true">{index + 1}</span>{rule}</li>
-            ))}
-          </ol>
-          <p class="bn-prize-note">{FEATURED_NIGHT.prize.optional}</p>
-        </aside>
       </div>
     </section>
+    )}
 
     <!-- ═════════════════════════════ CLOSE ═════════════════════════════ -->
     <section class="bn-close" aria-labelledby="close-heading">
@@ -253,8 +282,18 @@ const num = (index: number) => String(index + 1).padStart(2, '0');
     const observer = new IntersectionObserver(mark, {
       rootMargin: `-${LINE * 100}% 0px -${100 - LINE * 100}% 0px`,
     });
-    sections.forEach((section) => observer.observe(section));
+    // The hero and the sections after the steps are watched too, so a jump that skips every
+    // step (the End key, a link to the bottom) still crosses something and updates the strip.
+    document
+      .querySelectorAll<HTMLElement>('[data-step-section], .bn-hero, .bn-featured, .bn-close')
+      .forEach((section) => observer.observe(section));
   }
+
+  // The featured night's section is for one night: take it down once that night is over,
+  // even on a build made before it.
+  document.querySelectorAll<HTMLElement>('.bn-featured[data-ends-at]').forEach((section) => {
+    if (Date.now() >= Date.parse(section.dataset.endsAt ?? '')) section.remove();
+  });
 </script>
 
 <style is:global>
@@ -418,15 +457,34 @@ const num = (index: number) => String(index + 1).padStart(2, '0');
   .bn-featured { background: var(--ink); padding-block: clamp(4rem, 7vw, 6rem); margin-top: clamp(1rem, 3vw, 2rem); }
   .bn-featured-grid { display: grid; gap: 2.5rem; align-items: start; }
   @media (min-width: 960px) {
-    .bn-featured-grid { grid-template-columns: minmax(0, 1fr) 24rem; gap: 4rem; }
+    .bn-featured-grid { grid-template-columns: minmax(0, 30rem) minmax(0, 1fr); gap: 4rem; }
+    .bn-poster { position: sticky; top: calc(var(--header-h) + 6rem); }
   }
+  /* The poster has its own dark ground, a shade off the band's, so a hairline edges it. */
+  .bn-poster {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: var(--radius-card);
+    border: 1px solid var(--border);
+  }
+  /* One rhythm down the right side: 1rem inside a group (heading and its text), 0.4rem
+     between the date and its note, 1.5rem from there to the button, and 2.5rem between
+     the groups (intro, the night, the prize). Margins only, no gaps or offsets to add up. */
+  .bn-featured-copy > * { margin: 0; }
+  .bn-featured-copy > .bn-lead { margin-top: 1rem; }
+  .bn-featured-copy > .bn-featured-event,
+  .bn-featured-copy > .bn-prize { margin-top: 2.5rem; }
+  .bn-featured-when { font-family: var(--mono); font-size: 0.9rem; font-variant-numeric: tabular-nums; color: var(--fg); }
+  .bn-featured-approval { margin-top: 0.4rem; font-size: 0.9rem; color: var(--text-soft); }
+  .bn-featured-event .night-close-action { margin-top: 1.5rem; }
   .bn-featured-title {
     font-size: clamp(1.75rem, 3.5vw, 2.5rem);
     font-weight: 700;
     line-height: 1.1;
     letter-spacing: -0.03em;
     color: var(--fg);
-    margin-bottom: 1.25rem;
   }
   .bn-prize {
     background: var(--surface);
@@ -464,6 +522,9 @@ const num = (index: number) => String(index + 1).padStart(2, '0');
 
   /* ─── Close ──────────────────────────────────────────────────────── */
   .bn-close { padding-block: clamp(4rem, 8vw, 7rem); }
+  /* While a night is featured, its section ends the page with its own Apply, so the
+     general close would only repeat it. It returns once that section is taken down. */
+  .bn-featured ~ .bn-close { display: none; }
   .bn-close-title {
     font-size: clamp(1.75rem, 3.5vw, 2.5rem);
     font-weight: 700;
