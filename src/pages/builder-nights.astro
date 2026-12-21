@@ -463,18 +463,28 @@ const num = (index: number) => String(index + 1).padStart(2, '0');
   .bn-prize-title { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.02em; color: var(--fg); }
   .bn-prize-for { margin-top: 0.4rem; font-size: 0.9rem; color: var(--text-soft); }
   .bn-prize-rules { list-style: none; margin-top: 1.25rem; display: grid; gap: 0.85rem; }
-  .bn-prize-rules li { display: grid; grid-template-columns: 1.75rem 1fr; gap: 0.75rem; align-items: baseline; font-size: 0.975rem; line-height: 1.5; color: var(--text); }
+  /* Each number sits centred on its rule's first line: the circle is exactly one line tall. */
+  .bn-prize-rules li {
+    display: grid;
+    grid-template-columns: 1.5rem 1fr;
+    gap: 0.75rem;
+    align-items: start;
+    font-size: 1rem;
+    line-height: 1.5rem;
+    color: var(--text);
+  }
   .bn-prize-num {
-    width: 1.75rem;
-    height: 1.75rem;
+    width: 1.5rem;
+    height: 1.5rem;
     border-radius: 50%;
     border: 1px solid rgba(255, 255, 255, 0.3);
-    display: inline-grid;
+    display: grid;
     place-items: center;
     font-family: var(--mono);
-    font-size: 0.8rem;
+    font-size: 0.72rem;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
     color: var(--fg);
-    transform: translateY(0.45rem);
   }
   .bn-prize-note { margin-top: 1.25rem; font-size: 0.875rem; color: var(--muted); }
 
