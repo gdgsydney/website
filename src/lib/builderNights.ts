@@ -1,0 +1,85 @@
+import type { BevyEvent } from './upcomingEvents';
+
+// Builder Nights: hands-on evenings at Google Sydney, a 2027 series. The source of truth is
+// the organisers' "Builder Night Questionnaire" Google Doc (the questionnaire tab and the
+// event bio tab). Its notes for organisers are not for applicants and stay off the site.
+
+export const SEATS = 40;
+
+// A Bevy event is a Builder Night when its title says so ("Vibe Coding Builders Night").
+export function isBuilderNight(event: BevyEvent) {
+  return /builders?\s*night/i.test(event.title);
+}
+
+// The night the page features. Change this when the next night has its own theme, prize or
+// tools; the date, venue and Apply link come from Bevy, so they never need editing here.
+export const FEATURED_NIGHT = {
+  name: 'Vibe Coding Builders Night',
+  summary:
+    'The first night of the series: a free build with Antigravity, Google’s agent-first AI development platform. Describe your goal and its agents plan, write, test and iterate on the code across your project, so you spend less time on boilerplate and more on the idea.',
+  prize: {
+    name: 'Google Pixel Buds Pro 2',
+    for: 'the best build of the night',
+    rules: [
+      'Redeem your Google Cloud credit and attach it in the Cloud console.',
+      'Build with Antigravity during the night.',
+    ],
+    optional: 'Antigravity is optional if you aren’t going for the prize.',
+  },
+};
+
+// What the application asks, in the order it asks it. Mirrors the questionnaire, so a change
+// to the Luma questions means a change here.
+export interface Question {
+  text: string;
+  required?: boolean;
+  choices?: string[];
+}
+
+export const APPLICATION: { group: string; questions: Question[] }[] = [
+  {
+    group: 'About you',
+    questions: [
+      { text: 'Your name, email and a LinkedIn or GitHub profile', required: true },
+      { text: 'What you do: your role and organisation, or what you study', required: true },
+    ],
+  },
+  {
+    group: 'What you’ll build',
+    questions: [
+      { text: 'What you’ll work on, in two or three sentences', required: true },
+      {
+        text: 'Where it’s at today',
+        required: true,
+        choices: ['An idea', 'Just started', 'Partly built', 'Already working, and I want to take it further'],
+      },
+      { text: 'What you’d like to leave with at the end of the night', required: true },
+      { text: 'The tools you’ll use, such as Firebase, Android, Flutter, Gemini or Google Cloud' },
+    ],
+  },
+  {
+    group: 'Support',
+    questions: [
+      { text: 'Where you’d like help from our GDE mentors, in a line or two' },
+      { text: 'How comfortable you are with those tools', choices: ['New to them', 'Some experience', 'Confident'] },
+    ],
+  },
+  {
+    group: 'Logistics',
+    questions: [
+      {
+        text: 'Whether you’ve been to a GDG Sydney event before',
+        required: true,
+        choices: ['Never', 'Meetups only', 'One Builder Night', 'More than one'],
+      },
+      { text: 'Whether you’ll bring your own laptop', required: true },
+      { text: 'Any dietary or accessibility needs' },
+    ],
+  },
+];
+
+// The two boxes every applicant ticks.
+export const AGREEMENT = [
+  'Organisers approve each seat, and I’ll tell them if I can no longer come.',
+  'I intend to stay for the whole night, with nothing else on at the same time.',
+];
