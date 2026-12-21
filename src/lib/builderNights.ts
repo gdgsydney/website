@@ -32,55 +32,32 @@ export const FEATURED_NIGHT = {
   },
 };
 
-// What the application asks, in the order it asks it. Mirrors the questionnaire, so a change
-// to the Luma questions means a change here.
-export interface Question {
-  text: string;
-  required?: boolean;
-  choices?: string[];
-}
-
-export const APPLICATION: { group: string; questions: Question[] }[] = [
+// The application questions that decide who gets a seat, with what a good answer looks
+// like. They match the questionnaire's wording, so a change to the Luma questions means a
+// change here.
+export const KEY_QUESTIONS: { question: string; advice: string; optional?: boolean }[] = [
   {
-    group: 'About you',
-    questions: [
-      { text: 'Your name, email and a LinkedIn or GitHub profile', required: true },
-      { text: 'What you do: your role and organisation, or what you study', required: true },
-    ],
+    question: 'What will you work on?',
+    advice: 'Name the project in two or three sentences: what it is, and what you’re building it with.',
   },
   {
-    group: 'What you’ll build',
-    questions: [
-      { text: 'What you’ll work on, in two or three sentences', required: true },
-      {
-        text: 'Where it’s at today',
-        required: true,
-        choices: ['An idea', 'Just started', 'Partly built', 'Already working, and I want to take it further'],
-      },
-      { text: 'What you’d like to leave with at the end of the night', required: true },
-      { text: 'The tools you’ll use, such as Firebase, Android, Flutter, Gemini or Google Cloud' },
-    ],
+    question: 'Where is it at today?',
+    advice: 'An idea, just started, partly built, or already working and you want to take it further. Every stage is welcome.',
   },
   {
-    group: 'Support',
-    questions: [
-      { text: 'Where you’d like help from our GDE mentors, in a line or two' },
-      { text: 'How comfortable you are with those tools', choices: ['New to them', 'Some experience', 'Confident'] },
-    ],
+    question: 'What would you like to leave with?',
+    advice: 'A concrete goal for the night, like “sign-in working” rather than “learn Firebase”.',
   },
   {
-    group: 'Logistics',
-    questions: [
-      {
-        text: 'Whether you’ve been to a GDG Sydney event before',
-        required: true,
-        choices: ['Never', 'Meetups only', 'One Builder Night', 'More than one'],
-      },
-      { text: 'Whether you’ll bring your own laptop', required: true },
-      { text: 'Any dietary or accessibility needs' },
-    ],
+    question: 'Where would you like help from our GDE mentors?',
+    advice: 'A line or two. We use it to match mentors to people.',
+    optional: true,
   },
 ];
+
+// Everything else the application asks, in one line.
+export const BASICS =
+  'Plus the basics: your name and email, a LinkedIn or GitHub profile, what you do, whether you’ve been to a GDG Sydney event before, whether you’ll bring a laptop, and any dietary or accessibility needs.';
 
 // The featured night's Luma link, tagged so site clicks can be told apart, or null once the
 // night is over.
@@ -90,9 +67,3 @@ export function featuredApplyUrl(now = new Date()): string | null {
   url.searchParams.set('utm_source', 'gdgsydney.com');
   return url.toString();
 }
-
-// The two boxes every applicant ticks.
-export const AGREEMENT = [
-  'Organisers approve each seat, and I’ll tell them if I can no longer come.',
-  'I intend to stay for the whole night, with nothing else on at the same time.',
-];
