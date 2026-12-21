@@ -45,8 +45,8 @@ const num = (index: number) => String(index + 1).padStart(2, '0');
         <h1 class="bn-heading" id="bn-heading">An evening<br />to build.</h1>
         <p class="bn-lede">
           Builder Nights are relaxed, hands-on evenings at Google Sydney. Bring your laptop and
-          a project, even a rough one, and build it with Googlers and Google Developer Experts
-          in the room to help.
+          the project you keep meaning to get to, and build it with Googlers and Google
+          Developer Experts in the room to help.
         </p>
       </div>
       <NextBuilderNight client:load />
@@ -72,13 +72,13 @@ const num = (index: number) => String(index + 1).padStart(2, '0');
     <section class="bn-section" id="apply" aria-labelledby="apply-heading" data-step-section>
       <div class="container bn-section-grid">
         <header class="bn-section-head">
-          <span class="bn-section-num" aria-hidden="true">01</span>
           <h2 class="bn-section-title" id="apply-heading">Apply</h2>
         </header>
         <div class="bn-section-body">
           <p class="bn-lead">
             Tell us what you'll build. The application asks the questions below, so you can
-            have your answers ready. Come with a project in mind, even a rough one.
+            have your answers ready. The more specific the project, the easier it is to plan
+            your night.
           </p>
 
           <div class="bn-questions">
@@ -116,7 +116,6 @@ const num = (index: number) => String(index + 1).padStart(2, '0');
     <section class="bn-section" id="get-picked" aria-labelledby="picked-heading" data-step-section>
       <div class="container bn-section-grid">
         <header class="bn-section-head">
-          <span class="bn-section-num" aria-hidden="true">02</span>
           <h2 class="bn-section-title" id="picked-heading">Get picked</h2>
         </header>
         <div class="bn-section-body">
@@ -145,13 +144,12 @@ const num = (index: number) => String(index + 1).padStart(2, '0');
     <section class="bn-section" id="arrive" aria-labelledby="arrive-heading" data-step-section>
       <div class="container bn-section-grid">
         <header class="bn-section-head">
-          <span class="bn-section-num" aria-hidden="true">03</span>
           <h2 class="bn-section-title" id="arrive-heading">Arrive</h2>
         </header>
         <div class="bn-section-body">
           <p class="bn-lead">
-            Builder Nights are at Google Sydney, and they're free. There's plenty of food and
-            drinks to keep you going while you code.
+            Builder Nights are at Google Sydney, with plenty of food and drinks to keep you
+            going while you code.
           </p>
           <ul class="bn-points" role="list">
             <li>
@@ -173,7 +171,6 @@ const num = (index: number) => String(index + 1).padStart(2, '0');
     <section class="bn-section" id="build" aria-labelledby="build-heading" data-step-section>
       <div class="container bn-section-grid">
         <header class="bn-section-head">
-          <span class="bn-section-num" aria-hidden="true">04</span>
           <h2 class="bn-section-title" id="build-heading">Build</h2>
         </header>
         <div class="bn-section-body">
@@ -188,7 +185,7 @@ const num = (index: number) => String(index + 1).padStart(2, '0');
             </li>
             <li>
               <h3 class="bn-point-title">Mentors matched to you</h3>
-              <p>Your answer about where you'd like help tells us which GDEs to sit you with.</p>
+              <p>Tell us where you'd like help when you apply. We use it to match mentors to people.</p>
             </li>
             <li>
               <h3 class="bn-point-title">Meet people at your own pace</h3>
@@ -202,7 +199,6 @@ const num = (index: number) => String(index + 1).padStart(2, '0');
     <section class="bn-section" id="leave" aria-labelledby="leave-heading" data-step-section>
       <div class="container bn-section-grid">
         <header class="bn-section-head">
-          <span class="bn-section-num" aria-hidden="true">05</span>
           <h2 class="bn-section-title" id="leave-heading">Leave with more</h2>
         </header>
         <div class="bn-section-body">
@@ -247,7 +243,7 @@ const num = (index: number) => String(index + 1).padStart(2, '0');
 </SiteLayout>
 
 <script>
-  // Marks the step you're reading in the strip: the last step section whose top has passed
+  // Marks the step you're reading in the strip, and the ones before it as done: the last step section whose top has passed
   // a line 40% down the window. An IntersectionObserver on that line says when any section
   // crosses it, and only then are the sections measured, so nothing runs on every scroll.
   // Past the last step (the featured night and the close) it stays marked; above the
@@ -259,10 +255,12 @@ const num = (index: number) => String(index + 1).padStart(2, '0');
   const mark = () => {
     const line = window.innerHeight * LINE;
     const current = sections.filter((section) => section.getBoundingClientRect().top <= line).at(-1)?.id;
-    for (const link of links) {
-      if (link.dataset.step === current) link.setAttribute('aria-current', 'step');
+    const index = links.findIndex((link) => link.dataset.step === current);
+    links.forEach((link, i) => {
+      if (i === index) link.setAttribute('aria-current', 'step');
       else link.removeAttribute('aria-current');
-    }
+      link.classList.toggle('is-done', index >= 0 && i < index);
+    });
   };
 
   if ('IntersectionObserver' in window && sections.length) {
@@ -328,17 +326,16 @@ const num = (index: number) => String(index + 1).padStart(2, '0');
     color: var(--text);
   }
 
-  /* The next-night card (NextBuilderNight.tsx). A 4% white well over the photo, darkened
-     enough behind it to read, at the same height in every state. */
+  /* The next-night card (NextBuilderNight.tsx): a near-opaque page-colour panel over the
+     photo, so its text reads, at the same height in every state. */
   .night-card {
     background: rgba(30, 30, 30, 0.88);
     border: 1px solid var(--border);
     border-radius: var(--radius-card);
     padding: 1.75rem;
-    backdrop-filter: blur(6px);
   }
   .night-card-title {
-    font-size: 1.35rem;
+    font-size: 1.2rem;
     font-weight: 700;
     line-height: 1.2;
     letter-spacing: -0.02em;
@@ -347,7 +344,7 @@ const num = (index: number) => String(index + 1).padStart(2, '0');
   .night-card-when {
     margin-top: 0.6rem;
     min-height: 3rem;
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     line-height: 1.5;
     color: var(--text);
   }
@@ -387,16 +384,17 @@ const num = (index: number) => String(index + 1).padStart(2, '0');
     transition: border-color 0.2s ease-out, color 0.2s ease-out;
   }
   .bn-step:hover { color: var(--fg); border-top-color: rgba(66, 133, 244, 0.5); }
+  .bn-step.is-done { border-top-color: rgba(138, 180, 248, 0.55); color: var(--text-soft); }
   .bn-step[aria-current='step'] { border-top-color: var(--blue); color: var(--fg); }
-  .bn-step-num { font-family: var(--mono); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
-  .bn-step-name { font-size: 0.95rem; font-weight: 500; line-height: 1.25; }
+  .bn-step-num { font-family: var(--mono); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+  .bn-step-name { font-size: 0.9rem; font-weight: 500; line-height: 1.25; }
   .bn-step[aria-current='step'] .bn-step-name { font-weight: 700; }
   /* Phones: five narrow steps, so the names drop a size and may wrap to two lines. */
   @media (max-width: 640px) {
     .bn-steps-list { gap: 0.4rem; }
     .bn-step { padding-top: 0.6rem; gap: 0.15rem; }
-    .bn-step-num { font-size: 0.68rem; }
-    .bn-step-name { font-size: 0.75rem; }
+    .bn-step-num { font-size: 0.72rem; }
+    .bn-step-name { font-size: 0.8rem; }
   }
 
   /* ─── Step sections ──────────────────────────────────────────────── */
@@ -406,14 +404,6 @@ const num = (index: number) => String(index + 1).padStart(2, '0');
   @media (min-width: 960px) {
     .bn-section-grid { grid-template-columns: 18rem minmax(0, 1fr); gap: 4rem; }
     .bn-section-head { position: sticky; top: calc(var(--header-h) + 6rem); align-self: start; }
-  }
-  .bn-section-num {
-    display: block;
-    font-family: var(--mono);
-    font-size: 0.85rem;
-    font-variant-numeric: tabular-nums;
-    color: var(--blue-text);
-    margin-bottom: 0.6rem;
   }
   .bn-section-title {
     font-size: clamp(1.75rem, 3.5vw, 2.5rem);
@@ -435,7 +425,7 @@ const num = (index: number) => String(index + 1).padStart(2, '0');
     padding: 1rem 1.25rem;
     border-radius: 10px;
     background: rgba(255, 255, 255, 0.04);
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     color: var(--text-soft);
   }
   .bn-aside a, .bn-section-body a { color: var(--blue-text); text-underline-offset: 0.2em; }
@@ -470,7 +460,7 @@ const num = (index: number) => String(index + 1).padStart(2, '0');
     padding: 1.75rem;
   }
   .bn-prize-title { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.02em; color: var(--fg); }
-  .bn-prize-for { margin-top: 0.4rem; font-size: 0.95rem; color: var(--text-soft); }
+  .bn-prize-for { margin-top: 0.4rem; font-size: 0.9rem; color: var(--text-soft); }
   .bn-prize-rules { list-style: none; margin-top: 1.25rem; display: grid; gap: 0.85rem; }
   .bn-prize-rules li { display: grid; grid-template-columns: 1.75rem 1fr; gap: 0.75rem; align-items: baseline; font-size: 0.975rem; line-height: 1.5; color: var(--text); }
   .bn-prize-num {
@@ -481,7 +471,7 @@ const num = (index: number) => String(index + 1).padStart(2, '0');
     display: inline-grid;
     place-items: center;
     font-family: var(--mono);
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     color: var(--fg);
     transform: translateY(0.45rem);
   }

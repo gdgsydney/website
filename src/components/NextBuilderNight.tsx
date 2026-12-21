@@ -28,7 +28,7 @@ function Arrow() {
 
 const seatsNote = (
   <p className="night-card-note">
-    <span className="night-card-num">{SEATS}</span> seats, picked from applications
+    <span className="night-card-num">{SEATS}</span> seats, new people first
   </p>
 );
 
