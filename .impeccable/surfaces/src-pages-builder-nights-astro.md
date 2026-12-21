@@ -15,7 +15,7 @@ THESIS: The page is one Builder Night told in order, from applying to leaving wi
 
 OWN-WORLD: The site's own world: Black 02 page, #272727 surfaces, Google Sans bold display and regular body, Google Sans Code only for step numbers, seat counts and dates, core blue for the current step and Apply, 300 tints for coloured text, pill buttons. A real workshop-room photo under the shared hero filter carries the hero.
 
-STORY: The visitor sees a room of people building, understands a night is free, hands-on and selective (40 seats, new people first), learns exactly what the application asks so they can answer well, and applies for the next night.
+STORY: The visitor sees a room of people building, understands a night is hands-on and selective (40 seats, new people first), learns exactly what the application asks so they can answer well, and applies for the next night.
 
 FIRST VIEWPORT: Desktop: full-width photo hero at the shared height; lower left, "An evening / to build." and a two-line lede; right, the next-night card (name, date and venue from Bevy, Apply). Below the hero edge, the five-step strip (Apply, Get picked, Arrive, Build, Leave with more) begins. Phone: heading, lede and the card's Apply within the first screen.
 

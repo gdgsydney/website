@@ -16,7 +16,7 @@ export function isBuilderNight(event: BevyEvent) {
 export const FEATURED_NIGHT = {
   name: 'Vibe Coding Builders Night',
   summary:
-    'The first night of the series: a free build with Antigravity, Google’s agent-first AI development platform. Describe your goal and its agents plan, write, test and iterate on the code across your project, so you spend less time on boilerplate and more on the idea.',
+    'The first night of the series: an open build night with Antigravity, Google’s agent-first AI development platform. Describe your goal and its agents plan, write, test and iterate on the code across your project, so you spend less time on boilerplate and more on the idea.',
   prize: {
     name: 'Google Pixel Buds Pro 2',
     for: 'the best build of the night',
