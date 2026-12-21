@@ -7,7 +7,7 @@ related_targets: ["src/lib/builderNights.ts","src/components/NextBuilderNight.ts
 
 # /builder-nights
 
-Mode: Persuade. Audience: Sydney developers and builders with a project, from an idea to something working, deciding whether to apply for one of 40 seats. Action: apply for the next Builder Night (Luma, via the event's Bevy ticket link). Proof: a real GDG Sydney workshop room photo, the real application questions, the real selection rules, the next night's real details. Constraints: the site's established look; no invented times, figures or quotes; organiser-only notes from the source doc stay off the page. Source of truth: the Builder Night Questionnaire Google Doc (questionnaire tab and event bio tab). Chosen from a three-card round: "One evening, start to finish".
+Mode: Persuade. Audience: Sydney developers and builders with a project, from an idea to something working, deciding whether to apply for one of 40 seats. Action: apply for the next Builder Night (Luma, via the event's Bevy ticket link). Proof: a real GDG Sydney workshop room photo, the real application questions, the real selection rules, the next night's real details. Constraints: the site's established look; no invented times, figures or quotes; organiser-only notes from the source doc stay off the page, except the priority for tailored applications, which organisers chose to publish. No rolling list: people apply for each night. Source of truth: the Builder Night Questionnaire Google Doc (questionnaire tab and event bio tab). Chosen from a three-card round: "One evening, start to finish".
 
 ## Direction contract
 
