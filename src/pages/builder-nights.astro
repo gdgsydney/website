@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import NextBuilderNight from '../components/NextBuilderNight';
-import { BASICS, FEATURED_NIGHT, KEY_QUESTIONS } from '../lib/builderNights';
+import { BASICS, FEATURED_NIGHT, KEY_QUESTIONS, featuredApplyUrl } from '../lib/builderNights';
 // A DevFest Sydney workshop room: people building on their laptops, no one person in focus.
 // The same photo as the Code of Conduct masthead.
 import heroPhoto from '../assets/coc/hero.jpg';
@@ -17,6 +17,12 @@ const STEPS = [
   { id: 'leave', name: 'Leave with more' },
 ];
 const num = (index: number) => String(index + 1).padStart(2, '0');
+
+// Luma's own card for the featured night, with its Request to Join button. Left out of
+// builds made after the night is over; a script below also hides it once it ends.
+const lumaEmbed = featuredApplyUrl()
+  ? `https://luma.com/embed/event/${FEATURED_NIGHT.lumaEventId}/simple`
+  : null;
 ---
 
 <SiteLayout
@@ -199,11 +205,10 @@ const num = (index: number) => String(index + 1).padStart(2, '0');
 
     <!-- ═════════════════════════ THE FIRST NIGHT ═════════════════════════ -->
     <section class="bn-featured" aria-labelledby="featured-heading">
-      <div class="container bn-featured-grid">
-        <div>
+      <div class:list={['container bn-featured-grid', { 'has-embed': lumaEmbed }]}>
+        <div class="bn-featured-copy">
           <h2 class="bn-featured-title" id="featured-heading">{FEATURED_NIGHT.name}</h2>
           <p class="bn-lead">{FEATURED_NIGHT.summary}</p>
-        </div>
         <aside class="bn-prize" aria-labelledby="prize-heading">
           <h3 class="bn-prize-title" id="prize-heading">{FEATURED_NIGHT.prize.name}</h3>
           <p class="bn-prize-for">For {FEATURED_NIGHT.prize.for}. To be in the running:</p>
@@ -214,6 +219,17 @@ const num = (index: number) => String(index + 1).padStart(2, '0');
           </ol>
           <p class="bn-prize-note">{FEATURED_NIGHT.prize.optional}</p>
         </aside>
+        </div>
+        {lumaEmbed && (
+          <div class="bn-luma" data-ends-at={FEATURED_NIGHT.endsAt}>
+            <iframe
+              src={lumaEmbed}
+              title={`${FEATURED_NIGHT.name} on Luma`}
+              loading="lazy"
+              allow="fullscreen; payment"
+            ></iframe>
+          </div>
+        )}
       </div>
     </section>
 
@@ -253,8 +269,21 @@ const num = (index: number) => String(index + 1).padStart(2, '0');
     const observer = new IntersectionObserver(mark, {
       rootMargin: `-${LINE * 100}% 0px -${100 - LINE * 100}% 0px`,
     });
-    sections.forEach((section) => observer.observe(section));
+    // The hero and the sections after the steps are watched too, so a jump that skips every
+    // step (the End key, a link to the bottom) still crosses something and updates the strip.
+    document
+      .querySelectorAll<HTMLElement>('[data-step-section], .bn-hero, .bn-featured, .bn-close')
+      .forEach((section) => observer.observe(section));
   }
+
+  // Luma's card is for one night: take it down once that night is over, even on a build
+  // made before it.
+  document.querySelectorAll<HTMLElement>('.bn-luma[data-ends-at]').forEach((card) => {
+    if (Date.now() >= Date.parse(card.dataset.endsAt ?? '')) {
+      card.parentElement?.classList.remove('has-embed');
+      card.remove();
+    }
+  });
 </script>
 
 <style is:global>
@@ -417,8 +446,11 @@ const num = (index: number) => String(index + 1).padStart(2, '0');
   /* ─── The featured night ─────────────────────────────────────────── */
   .bn-featured { background: var(--ink); padding-block: clamp(4rem, 7vw, 6rem); margin-top: clamp(1rem, 3vw, 2rem); }
   .bn-featured-grid { display: grid; gap: 2.5rem; align-items: start; }
+  .bn-featured-copy { display: grid; gap: 2.5rem; align-content: start; }
+  .bn-featured-copy .bn-lead { margin-top: -1.25rem; }
   @media (min-width: 960px) {
-    .bn-featured-grid { grid-template-columns: minmax(0, 1fr) 24rem; gap: 4rem; }
+    .bn-featured-grid { gap: 4rem; }
+    .bn-featured-grid.has-embed { grid-template-columns: minmax(0, 1fr) minmax(0, 33rem); }
   }
   .bn-featured-title {
     font-size: clamp(1.75rem, 3.5vw, 2.5rem);
@@ -427,6 +459,18 @@ const num = (index: number) => String(index + 1).padStart(2, '0');
     letter-spacing: -0.03em;
     color: var(--fg);
     margin-bottom: 1.25rem;
+  }
+  /* Luma's event card, framed like the site's cards. Luma draws it dark from the event's
+     own theme; the heights fit its whole card without an inner scrollbar. */
+  .bn-luma {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+    background: var(--ink);
+  }
+  .bn-luma iframe { display: block; width: 100%; height: 880px; border: 0; }
+  @media (max-width: 600px) {
+    .bn-luma iframe { height: 960px; }
   }
   .bn-prize {
     background: var(--surface);

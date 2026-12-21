@@ -17,6 +17,8 @@ export function isBuilderNight(event: BevyEvent) {
 export const FEATURED_NIGHT = {
   name: 'Vibe Coding Builders Night',
   applyUrl: 'https://luma.com/yk8z2sv2',
+  // The Luma event's API id (evt-…), for its embedded card. On Luma: Share → Embed Event.
+  lumaEventId: 'evt-dXZtjIYEimGscVK',
   startsAt: '2027-01-21T06:30:00.000Z', // Thu 21 Jan 2027, 5:30 pm Sydney time
   endsAt: '2027-01-21T09:30:00.000Z', // 8:30 pm
   summary:
