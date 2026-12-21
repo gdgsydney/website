@@ -3,7 +3,7 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 
 // Keep in step with what the site actually does: the Speak form (devfest-sydney endpoint,
 // Firestore, Resend, and its draft in the browser's localStorage), Google Analytics, and
-// content loaded from Bevy, Cloudinary and Google Maps. Update "Last updated" with every change.
+// content loaded from Bevy, Cloudinary, Google Maps and Luma. Update "Last updated" with every change.
 const sections = [
   { id: 'what-we-collect', title: 'What we collect' },
   { id: 'how-we-use-it', title: 'How we use it' },
@@ -22,7 +22,7 @@ const sections = [
   <article class="privacy">
     <div class="container privacy-inner">
       <header class="privacy-head">
-        <p class="privacy-updated">Last updated 18 November 2026</p>
+        <p class="privacy-updated">Last updated 21 December 2026</p>
         <h1 class="privacy-title">Privacy policy</h1>
         <p class="privacy-intro">
           This explains what GDG Sydney collects through gdgsydney.com, how we use it, and who we
@@ -106,6 +106,12 @@ const sections = [
               the community platform Google Developer Groups use, with images from Cloudinary.
             </li>
             <li>The venue section of the DevFest Sydney 2026 page shows a Google Maps embed.</li>
+            <li>
+              The Builder Nights page loads a script from{' '}
+              <a href="https://luma.com" target="_blank" rel="noopener noreferrer">Luma</a>, our event
+              registration platform, so you can apply without leaving the page. What you enter there
+              goes to Luma and is covered by Luma's privacy policy.
+            </li>
           </ul>
           <p>
             Links to other sites, such as Meetup, LinkedIn, Instagram and our ticketing provider, are
