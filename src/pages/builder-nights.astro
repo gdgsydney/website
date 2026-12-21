@@ -469,19 +469,22 @@ const featuredWhen = `${formatEventDate(FEATURED_NIGHT.startsAt)}, ${formatEvent
     border-radius: var(--radius-card);
     border: 1px solid var(--border);
   }
-  .bn-featured-copy { display: grid; gap: 2rem; align-content: start; }
-  .bn-featured-copy .bn-lead { margin-top: -1rem; }
-  .bn-featured-event { display: grid; gap: 0.4rem; }
+  /* One rhythm down the right side: 1rem inside a group (heading and its text), 0.4rem
+     between the date and its note, 1.5rem from there to the button, and 2.5rem between
+     the groups (intro, the night, the prize). Margins only, no gaps or offsets to add up. */
+  .bn-featured-copy > * { margin: 0; }
+  .bn-featured-copy > .bn-lead { margin-top: 1rem; }
+  .bn-featured-copy > .bn-featured-event,
+  .bn-featured-copy > .bn-prize { margin-top: 2.5rem; }
   .bn-featured-when { font-family: var(--mono); font-size: 0.9rem; font-variant-numeric: tabular-nums; color: var(--fg); }
-  .bn-featured-approval { font-size: 0.9rem; color: var(--text-soft); }
-  .bn-featured-event .night-close-action { margin-top: 1rem; }
+  .bn-featured-approval { margin-top: 0.4rem; font-size: 0.9rem; color: var(--text-soft); }
+  .bn-featured-event .night-close-action { margin-top: 1.5rem; }
   .bn-featured-title {
     font-size: clamp(1.75rem, 3.5vw, 2.5rem);
     font-weight: 700;
     line-height: 1.1;
     letter-spacing: -0.03em;
     color: var(--fg);
-    margin-bottom: 1.25rem;
   }
   .bn-prize {
     background: var(--surface);
