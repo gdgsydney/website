@@ -5,18 +5,29 @@ import {
   loadUpcomingEvents,
   rsvpUrl,
   venueLabel,
-  type BevyEvent,
 } from '../lib/upcomingEvents';
-import { FEATURED_NIGHT, isBuilderNight } from '../lib/builderNights';
+import { FEATURED_NIGHT, featuredApplyUrl, isBuilderNight } from '../lib/builderNights';
 
-// The /builder-nights hero card: the next Builder Night from Bevy, with Apply going to its
-// ticket link (Luma). Until one is scheduled, or when Bevy can't be reached, it names the
-// featured night and points at the community page, where dates go up first. Every state
-// keeps the same shape, so the hero doesn't jump when Bevy answers.
+// The /builder-nights hero card, and the closing section's button: the next Builder Night,
+// with Apply going to its Luma page. A Builder Night listed on Bevy wins, with Bevy's date
+// and ticket link. Otherwise it's the featured night from src/lib/builderNights.ts, which
+// is in the server render, so the card and its Apply link work without JavaScript. Once
+// that night is over and Bevy has nothing, it points at the community page instead.
 
 const COMMUNITY_URL = 'https://gdg.community.dev/gdg-sydney/';
 
-type State = { status: 'loading' } | { status: 'none' } | { status: 'next'; event: BevyEvent };
+interface Night {
+  title: string;
+  startsAt: string;
+  venue: string | null;
+  applyUrl: string;
+}
+
+function featuredNight(): Night | null {
+  const applyUrl = featuredApplyUrl();
+  if (!applyUrl) return null;
+  return { title: FEATURED_NIGHT.name, startsAt: FEATURED_NIGHT.startsAt, venue: FEATURED_NIGHT.venue, applyUrl };
+}
 
 function Arrow() {
   return (
@@ -26,22 +37,32 @@ function Arrow() {
   );
 }
 
-const seatsNote = (
-  <p className="night-card-note">
-    Limited seats, picked from applications
-  </p>
-);
+const seatsNote = <p className="night-card-note">Limited seats, picked from applications</p>;
+
+function ActionLink({ night, className }: { night: Night | null; className: string }) {
+  return (
+    <a href={night ? night.applyUrl : COMMUNITY_URL} target="_blank" rel="noopener noreferrer" className={className}>
+      {night ? 'Apply for a seat' : 'Join to hear when it opens'}
+      {night && <span className="sr-only"> at {night.title}</span>}
+      <Arrow />
+    </a>
+  );
+}
 
 // `actionOnly` renders just the button and the seats line, for the page's closing section.
 export default function NextBuilderNight({ actionOnly = false }: { actionOnly?: boolean }) {
-  const [state, setState] = useState<State>({ status: 'loading' });
+  const [night, setNight] = useState<Night | null>(featuredNight);
 
   useEffect(() => {
     let cancelled = false;
+    // The build may be older than the night: check the featured one against today's date.
+    setNight(featuredNight());
     loadUpcomingEvents().then(result => {
-      if (cancelled) return;
-      const event = result.ok ? result.events.find(isBuilderNight) : undefined;
-      setState(event ? { status: 'next', event } : { status: 'none' });
+      if (cancelled || !result.ok) return;
+      const event = result.events.find(isBuilderNight);
+      if (event) {
+        setNight({ title: event.title, startsAt: event.start_date, venue: venueLabel(event), applyUrl: rsvpUrl(event) });
+      }
     });
     return () => {
       cancelled = true;
@@ -49,70 +70,30 @@ export default function NextBuilderNight({ actionOnly = false }: { actionOnly?: 
   }, []);
 
   if (actionOnly) {
-    const next = state.status === 'next' ? state.event : null;
     return (
       <div className="night-close-action">
-        <a
-          href={next ? rsvpUrl(next) : COMMUNITY_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="btn btn-primary btn-lg"
-        >
-          {next ? 'Apply for a seat' : 'Join to hear when it opens'}
-          {next && <span className="sr-only"> at {next.title}</span>}
-          <Arrow />
-        </a>
+        <ActionLink night={night} className="btn btn-primary btn-lg" />
         {seatsNote}
       </div>
     );
   }
 
-  if (state.status === 'next') {
-    const { event } = state;
-    const venue = venueLabel(event);
-    return (
-      <div className="night-card" aria-live="polite">
-        <h2 className="night-card-title">{event.title}</h2>
-        <p className="night-card-when">
-          <time dateTime={event.start_date}>
-            {formatEventDate(event.start_date)}, {formatEventTime(event.start_date)}
-          </time>
-          {venue && <span className="night-card-venue">{venue}</span>}
-        </p>
-        <a href={rsvpUrl(event)} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-lg night-card-action">
-          Apply for a seat<span className="sr-only"> at {event.title}</span>
-          <Arrow />
-        </a>
-        {seatsNote}
-      </div>
-    );
-  }
-
-  // Loading and "nothing scheduled" share the featured night's name, so only the date line
-  // and the button change when Bevy answers.
-  const loading = state.status === 'loading';
   return (
-    <div className="night-card" aria-live="polite" aria-busy={loading}>
-      <h2 className="night-card-title">{FEATURED_NIGHT.name}</h2>
-      {loading ? (
+    <div className="night-card" aria-live="polite">
+      <h2 className="night-card-title">{night?.title ?? FEATURED_NIGHT.name}</h2>
+      {night ? (
         <p className="night-card-when">
-          <span className="skeleton night-card-skeleton" aria-hidden="true" />
-          <span className="sr-only">Checking for the date</span>
+          <time dateTime={night.startsAt}>
+            {formatEventDate(night.startsAt)}, {formatEventTime(night.startsAt)}
+          </time>
+          {night.venue && <span className="night-card-venue">{night.venue}</span>}
         </p>
       ) : (
         <p className="night-card-when night-card-when--quiet">
-          Date coming soon. It goes up on our community page first.
+          The next date goes up on our community page first.
         </p>
       )}
-      <a
-        href={COMMUNITY_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="btn btn-primary btn-lg night-card-action"
-      >
-        Join to hear when it opens
-        <Arrow />
-      </a>
+      <ActionLink night={night} className="btn btn-primary btn-lg night-card-action" />
       {seatsNote}
     </div>
   );

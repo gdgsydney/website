@@ -9,10 +9,16 @@ export function isBuilderNight(event: BevyEvent) {
   return /builders?\s*night/i.test(event.title);
 }
 
-// The night the page features. Change this when the next night has its own theme, prize or
-// tools; the date, venue and Apply link come from Bevy, so they never need editing here.
+// The night the page features. Change this for each night: its theme, prize and tools, and
+// its Luma page and times. When Bevy lists a Builder Night, the card uses Bevy's date and
+// ticket link instead; these are the fallback while Bevy has nothing, and the card stops
+// offering Apply once `endsAt` has passed.
 export const FEATURED_NIGHT = {
   name: 'Vibe Coding Builders Night',
+  applyUrl: 'https://luma.com/yk8z2sv2',
+  startsAt: '2027-01-21T06:30:00.000Z', // Thu 21 Jan 2027, 5:30 pm Sydney time
+  endsAt: '2027-01-21T09:30:00.000Z', // 8:30 pm
+  venue: 'Google Sydney, Pyrmont',
   summary:
     'The first night of the series: an open build night with Antigravity, Google’s agent-first AI development platform. Describe your goal and its agents plan, write, test and iterate on the code across your project, so you spend less time on boilerplate and more on the idea.',
   prize: {
@@ -75,6 +81,15 @@ export const APPLICATION: { group: string; questions: Question[] }[] = [
     ],
   },
 ];
+
+// The featured night's Luma link, tagged so site clicks can be told apart, or null once the
+// night is over.
+export function featuredApplyUrl(now = new Date()): string | null {
+  if (now >= new Date(FEATURED_NIGHT.endsAt)) return null;
+  const url = new URL(FEATURED_NIGHT.applyUrl);
+  url.searchParams.set('utm_source', 'gdgsydney.com');
+  return url.toString();
+}
 
 // The two boxes every applicant ticks.
 export const AGREEMENT = [
