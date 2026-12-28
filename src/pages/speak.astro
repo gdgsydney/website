@@ -447,7 +447,7 @@ const photos = [
         <div class="after-block">
           <h2 class="after-title">Working with an AI agent?</h2>
           <p class="after-text">
-            Give it this prompt, and it can send your proposal for you. Check what it writes before it goes.
+            Give it this prompt, and it can help you fill in the form. You check it and send it yourself.
           </p>
           <button type="button" class="format-copy agent-copy" data-copy-text={AGENT_PROMPT}>
             <svg viewBox="0 0 20 20" fill="currentColor" width="13" height="13" aria-hidden="true">
@@ -817,11 +817,14 @@ const photos = [
       btn.innerHTML = buttonContent;
     };
 
-    // Sends whatever is in the form, for both the submit button and the agent tool below.
-    // Resolves to null on success, or the message shown to the person on failure. The agent
-    // tool passes via 'webmcp', which the API files as its own source so the admin can label
-    // the proposal "Sent by an agent".
-    const sendProposal = async (via?: 'webmcp'): Promise<string | null> => {
+    // Set when the agent tool below fills in the form. The proposal then goes with via
+    // 'webmcp', which the API files as its own source so the admin can label it "Filled in by
+    // an agent". Kept in memory only, so a reload before sending drops the label.
+    let filledByAgent = false;
+
+    // Sends whatever is in the form. Only the submit button calls this: an agent can fill the
+    // form in, but the person sends it.
+    const sendProposal = async (): Promise<void> => {
       btn.disabled = true;
       btn.textContent = 'Sending…';
       errorEl.replaceChildren();
@@ -842,7 +845,7 @@ const photos = [
         availableMonths: anyMonthBox.checked ? [] : chosenMonths(),
         availableAnyMonth: anyMonthBox.checked,
         companyWebsite: field('companyWebsite'),
-        ...(via ? { via } : {}),
+        ...(filledByAgent ? { via: 'webmcp' } : {}),
       };
 
       let response: Response;
@@ -853,9 +856,8 @@ const photos = [
           body: JSON.stringify(payload),
         });
       } catch {
-        const message = "We couldn't reach the server. Check your connection and send it again.";
-        showError(message);
-        return message;
+        showError("We couldn't reach the server. Check your connection and send it again.");
+        return;
       }
 
       if (!response.ok) {
@@ -873,7 +875,7 @@ const photos = [
           }
         }
         showError(message);
-        return message;
+        return;
       }
 
       clearDraft();
@@ -883,7 +885,6 @@ const photos = [
       successEl.hidden = false;
       // The button that had focus is gone; put focus on the result so it's announced.
       successTitle.focus();
-      return null;
     };
 
     form.addEventListener('submit', async (e) => {
@@ -969,12 +970,11 @@ const photos = [
       if (open.closest('.format-tip')?.contains(document.activeElement)) open.focus();
     });
 
-    // WebMCP (navigator.modelContext): lets an AI agent in the person's browser submit a
-    // proposal as a structured tool call instead of clicking through the form. An early
-    // web standard, so this does nothing where the browser doesn't offer it. The tool fills
-    // in the visible form before sending, so the person sees exactly what went, and the
-    // page then shows the usual success or error message. Agents without a browser use the
-    // same endpoint directly; both are described in /speak.md.
+    // WebMCP (navigator.modelContext): lets an AI agent in the person's browser fill in the
+    // form with a structured tool call instead of typing into each field. An early web
+    // standard, so this does nothing where the browser doesn't offer it. The tool never sends:
+    // it opens the first step for the person to check, and they press Send. Agents without a
+    // browser give the person the answers to paste in; both are described in /speak.md.
     type ProposalInput = {
       name: string;
       email: string;
@@ -1008,11 +1008,11 @@ const photos = [
 
       try {
         modelContext.registerTool({
-          name: 'submit_talk_proposal',
+          name: 'fill_talk_proposal',
           description:
-            'Submit a talk or workshop proposal for a GDG Sydney monthly meetup on behalf of the person using this browser. ' +
-            'Only call this after the person has read and approved every field, and use their own name and email: the ' +
-            'confirmation email goes to that address, and organisers reply to it within a week. Write in their voice. ' +
+            'Fill in the form to propose a talk or workshop at a GDG Sydney monthly meetup, for the person using this browser. ' +
+            'This does not send it: the person checks each step and presses Send themselves, so do not press it for them. ' +
+            'It replaces anything already in the form. Use their own name, email, words and details, and ask for anything you do not know. ' +
             `Formatting in abstract, audience, bio, speakingExperience and notes: ${formattingRulePhrases().join(', ')}.`,
           inputSchema: {
             type: 'object',
@@ -1044,6 +1044,7 @@ const photos = [
             required: ['name', 'email', 'talkTitle', 'format', 'abstract', 'audience', 'bio'],
           },
           execute: async (input) => {
+            if (btn.disabled && !form.hidden) return reply('Not filled in: the person is sending a proposal from this page now.');
             if (form.hidden) return reply('A proposal was already sent from this page. Reload it to send another.');
             setField('name', input.name);
             setField('email', input.email);
@@ -1058,19 +1059,19 @@ const photos = [
             const formatRadio = form.querySelector<HTMLInputElement>(`input[name="format"][value="${input.format}"]`);
             if (formatRadio) formatRadio.checked = true;
 
+            filledByAgent = true;
+            errorEl.replaceChildren();
             saveDraft();
+            draftStatus.textContent = 'Your AI agent filled this in. Check each step, then send it from the last one.';
             if (!checkAll()) {
               const invalid = FIELDS.find((name) => messageFor(name));
-              return reply(`Not sent: the ${invalid ?? 'form'} field is missing or invalid. ${invalid ? messageFor(invalid) : ''}`.trim());
+              return reply(`Filled in, but the ${invalid ?? 'form'} field is missing or invalid. ${invalid ? messageFor(invalid) : ''}`.trim());
             }
-            // Show the last step, so the person sees it go and any message under it.
-            showStep(STEP_COUNT, false);
-            const error = await sendProposal('webmcp');
+            // Back to the first step, so the person reads it from the start.
+            showStep(1, true);
             return reply(
-              error
-                ? `Not sent: ${error}`
-                : "Sent. A confirmation email is on its way to the speaker's address, and organisers reply within a week. " +
-                    'They can follow or edit the proposal at https://app.gdgsydney.com/speaker/sign-in.'
+              'Filled in, not sent. Ask the person to check all three steps and press "Send my proposal" on the last one. ' +
+                "They'll then get a confirmation email, and organisers reply within a week."
             );
           },
         });

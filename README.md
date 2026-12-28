@@ -31,7 +31,7 @@ If a page looks unstyled after a large CSS change, restart the dev server. It oc
 
 | Variable | Used for |
 |---|---|
-| `PUBLIC_MEETUP_PROPOSAL_URL` | Where the Speak form sends proposals: `/api/submit-meetup-proposal` on the back office (app.gdgsydney.com). Also printed in `/speak.md` for agents. See [Speak form](#speak-form). |
+| `PUBLIC_MEETUP_PROPOSAL_URL` | Where the Speak form sends proposals: `/api/submit-meetup-proposal` on the back office (app.gdgsydney.com). See [Speak form](#speak-form). |
 | `PUBLIC_GA_MEASUREMENT_ID` | Google Analytics 4 measurement ID for the `gdg-sydney` property. Leave empty to build without analytics. |
 
 ## Pages
@@ -102,12 +102,12 @@ Browsers can only post to it from gdgsydney.com and localhost:4321. The form als
 
 ### Proposals from AI agents
 
-An agent can propose a talk for the person it's working with, in two ways:
+An agent can fill in the form for the person it's working with, but the person sends it, so organisers only read proposals someone has checked:
 
-- **In a browser,** the Speak page registers a `submit_talk_proposal` tool through [WebMCP](https://github.com/webmachinelearning/webmcp) (`navigator.modelContext`). The tool fills in the visible form and sends it through the same code as the button, so the person sees what went. In browsers without WebMCP it does nothing, and agents fill in the form like a person would.
-- **Without a browser,** agents post JSON straight to the endpoint, following `/speak.md`, built by `src/pages/speak.md.ts` from `src/lib/proposalInstructions.ts`. `/llms.txt` summarises it and links there.
+- **In a browser,** the Speak page registers a `fill_talk_proposal` tool through [WebMCP](https://github.com/webmachinelearning/webmcp) (`navigator.modelContext`). The tool fills in the visible form and goes back to the first step for the person to check; it never sends. In browsers without WebMCP it does nothing, and agents fill in the form like a person would.
+- **Without a browser,** agents give the person each answer to paste into the form. That's in `/speak.md`, built by `src/pages/speak.md.ts` from `src/lib/proposalInstructions.ts`. `/llms.txt` summarises it and links there.
 
-The endpoint limits proposals to 3 per email address a day and 20 site-wide an hour, and labels ones sent from outside a browser, or by the WebMCP tool (which adds `via: "webmcp"`), "Sent by an agent" in the admin. Those limits live in devfest-sydney (`src/lib/meetupProposalLimits.ts`). If they change, update the numbers in `src/lib/proposalInstructions.ts` to match.
+None of this can stop an agent that presses Send itself. The endpoint refuses requests with no `Origin` header, which stops simple scripts but can be faked. It limits proposals to 3 per email address a day and 20 site-wide an hour, and the admin labels ones the WebMCP tool filled in (the form adds `via: "webmcp"`) "Filled in by an agent". The limits live in devfest-sydney (`src/lib/meetupProposalLimits.ts`). If the daily one changes, update it in `src/lib/proposalInstructions.ts` to match.
 
 ## Design and brand
 

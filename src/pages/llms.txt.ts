@@ -69,7 +69,7 @@ The homepage lists events by loading them from Bevy, the community platform, in 
 
 - [Home](${url('/')}): what GDG Sydney is, upcoming and past meetups, the team and partners
 - [Builder Nights](${url('/builder-nights')}): hands-on evenings in Sydney to build your own project with Googlers and GDEs on hand; limited seats, picked from applications (not first come, first served), with priority for specific, tailored applications (a clear project and goal for the night) and for people new to Builder Nights. The page lists the application questions that decide a seat (the project, where it's at, the goal for the night) and how to answer them well. The venue is shared with approved attendees only. The next one is ${FEATURED_NIGHT.name}, ${formatEventDate(FEATURED_NIGHT.startsAt)} at ${formatEventTime(FEATURED_NIGHT.startsAt)} (Sydney time); apply on Luma: ${FEATURED_NIGHT.applyUrl}. Later nights appear in the upcoming events JSON above (a title containing "Builders Night").
-- [Speak at a meetup](${url('/speak')}): how to propose a talk (20 to 30 minutes) or workshop (60 to 90 minutes); first-time speakers welcome, replies within a week. Agents can submit a proposal for someone by following [the instructions for agents](${url('/speak.md')}).
+- [Speak at a meetup](${url('/speak')}): how to propose a talk (20 to 30 minutes) or workshop (60 to 90 minutes); first-time speakers welcome, replies within a week. Agents can help someone fill in the form by following [the instructions for agents](${url('/speak.md')}).
 - [Starter Guides](${url('/guides')}): ${STARTER_GUIDES.length} short, self-paced official guides for Gemini, Firebase, Flutter, Google Cloud and more
 - [DevFest Sydney](${url('/devfest')}): the annual conference, with an FAQ
 - [DevFest Sydney 2026](${url('/devfest/2026')}): schedule, speakers, Builder Showcase and partners from the 2026 edition
@@ -78,9 +78,9 @@ The homepage lists events by loading them from Bevy, the community platform, in 
 
 ## Proposing a talk
 
-GDG Sydney welcomes talks and workshops for its monthly meetups from anyone, including first-time speakers. An agent may submit a proposal for the person it's working with, with their real name and email and their go-ahead on every field. In a browser, \`/speak\` offers a WebMCP \`submit_talk_proposal\` tool. Without a browser, post JSON to the proposal endpoint.
+GDG Sydney welcomes talks and workshops for its monthly meetups from anyone, including first-time speakers. An agent can help the person it's working with fill in the form at ${url('/speak')}, but the person checks it and sends it themselves. In a browser, the page offers a WebMCP \`fill_talk_proposal\` tool that fills in the form without sending it. Without a browser, give the person each answer to paste in.
 
-- [Instructions for agents](${url('/speak.md')}): the conditions, the endpoint, every field and its limits, and the responses
+- [Instructions for agents](${url('/speak.md')}): the conditions, how to fill in the form, and every field and its limits
 
 ## DevFest Sydney
 
